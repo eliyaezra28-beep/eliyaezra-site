@@ -238,3 +238,6 @@ body.bare{min-height:100vh;display:flex;flex-direction:column}
   .aboutp .portrait{max-width:420px;margin:0 auto}
 }
 .ptabs .chipb[aria-current=true]{background:#f6ece3;border-color:#f6ece3;color:#160b04}
+
+/* the about column is narrower than the hero: five numbers fit at a smaller size */
+@media (min-width:641px){.aboutp .st{padding-inline:12px}.aboutp .st:first-child{padding-inline-start:0}.aboutp .st b{font-size:clamp(24px,2vw,30px)}}

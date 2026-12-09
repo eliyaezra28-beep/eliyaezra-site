@@ -323,13 +323,14 @@
   const nums = $$('.st b[data-n]');
   if (nums.length && !calm && 'IntersectionObserver' in window) {
     const count = b => {
-      const n = +b.dataset.n, t0 = performance.now(), dur = 1800;
+      const n = +b.dataset.n, pre = b.dataset.p || '', suf = b.dataset.s || '', t0 = performance.now(), dur = 1800;
+      const show = v => { b.textContent = pre + v.toLocaleString('en-US') + suf; };
       const step = now => {
         const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-        b.textContent = '+' + Math.round(n * e);
+        show(Math.round(n * e));
         if (p < 1) requestAnimationFrame(step);
       };
-      b.textContent = '+0';
+      show(0);
       requestAnimationFrame(step);
     };
     const seenN = new IntersectionObserver(es => es.forEach(en => {
