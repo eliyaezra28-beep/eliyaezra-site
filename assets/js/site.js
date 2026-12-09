@@ -1,0 +1,525 @@
+{
+  window.__ok = true;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const root = document.documentElement;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  // smooth, slightly weighted scrolling
+  let lenis = null;
+  if (!calm && window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -84 } });
+  }
+
+  let io = null;
+  const reveal = els => els.forEach(el => { if (io) io.observe(el); else el.classList.add('in'); });
+  if ('IntersectionObserver' in window && !calm) {
+    io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  }
+
+  // mobile menu
+  const bar = $('.top'), menuBtn = $('.menu');
+  if (bar && menuBtn) {
+    const closeMenu = () => { bar.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); };
+    menuBtn.addEventListener('click', () => { const open = bar.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', String(open)); });
+    $$('.nav a').forEach(a => a.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+  }
+
+  // tabs (every tablist on the page)
+  $$('[role=tablist]').forEach(list => {
+    const tabs = $$('[role=tab]', list);
+    const select = (t, push) => {
+      tabs.forEach(x => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(x.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (push && document.body.contains($('.phead'))) history.replaceState(null, '', '#' + t.id.replace(/^t-/, ''));
+      if (lenis) lenis.resize();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t, true));
+      t.addEventListener('keydown', e => {
+        // RTL: the left arrow moves to the next tab
+        const step = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const n = tabs[(i + step + tabs.length) % tabs.length];
+        select(n, true); n.focus();
+      });
+    });
+    // a link like clips/#filmed opens that tab
+    const want = location.hash && document.getElementById('t-' + location.hash.slice(1));
+    if (want && tabs.includes(want)) select(want, false);
+  });
+
+  // sub filters (lyric styles, photo albums): a chip shows the items that carry its value
+  $$('.filters').forEach(group => {
+    const panel = group.closest('[role=tabpanel]') || group.parentElement;
+    const desc = $('.sdesc', panel);
+    const chipsEls = $$('button.chipb', group);
+    chipsEls.forEach(c => c.addEventListener('click', () => {
+      chipsEls.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+      const v = ' ' + (c.dataset.f || 'all') + ' ';
+      $$('[data-f]', panel).forEach(el => {
+        if (el.classList.contains('chipb')) return;
+        const show = (' ' + el.dataset.f + ' ').includes(v);
+        el.classList.toggle('gone', !show);
+        if (show) { el.classList.add('in'); el.classList.remove('fin'); void el.offsetWidth; el.classList.add('fin'); }
+      });
+      if (desc) desc.textContent = c.dataset.desc || '';
+      if (lenis) lenis.resize();
+    }));
+  });
+
+  // pictures open large, one after another (arrows, swipe, Esc)
+  const lb = $('#lb');
+  if (lb && typeof lb.showModal === 'function') {
+    const im = $('img', lb), cap = $('figcaption', lb);
+    let list = [], k = 0;
+    const show = i => {
+      if (!list.length) return;
+      k = (i + list.length) % list.length;
+      const a = list[k];
+      im.classList.remove('ok');
+      im.onload = () => im.classList.add('ok');
+      im.src = a.getAttribute('href');
+      im.alt = a.dataset.cap || '';
+      cap.textContent = a.dataset.cap || '';
+      [1, -1].forEach(d => { const n = list[(k + d + list.length) % list.length]; if (n) { const p = new Image(); p.src = n.getAttribute('href'); } });
+    };
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-lb]');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const scope = a.closest('[data-lbg]') || a.parentElement;
+      list = $$('a[data-lb]', scope).filter(x => !x.classList.contains('gone'));
+      show(Math.max(0, list.indexOf(a)));
+      lb.showModal();
+      if (lenis) lenis.stop();
+    });
+    $('.prev', lb).addEventListener('click', () => show(k - 1));
+    $('.next', lb).addEventListener('click', () => show(k + 1));
+    $('.x', lb).addEventListener('click', () => lb.close());
+    lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') lb.close(); });
+    lb.addEventListener('close', () => { im.removeAttribute('src'); if (lenis) lenis.start(); });
+    lb.addEventListener('keydown', e => {   // right to left: the left arrow goes on
+      if (e.key === 'ArrowLeft') show(k + 1);
+      if (e.key === 'ArrowRight') show(k - 1);
+    });
+    let tx = null;
+    lb.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (tx === null) return;
+      const d = e.changedTouches[0].clientX - tx;
+      if (Math.abs(d) > 50) show(d > 0 ? k + 1 : k - 1);
+      tx = null;
+    });
+  }
+
+  // video player: clips open in a player window inside the page. If the player does not answer within a few seconds,
+  // a link to watch it on YouTube shows under the window. Inside a frame (Claude's preview), players from other sites
+  // are blocked, so the window shows the clip's picture and a button to watch it on YouTube.
+  let framed = true;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  const dlg = $('#player');
+  if (dlg && typeof dlg.showModal === 'function') {
+    const frame = dlg.querySelector('iframe'), out = dlg.querySelector('.out'), alt = dlg.querySelector('.alt');
+    let heard = false, wait = null;
+    addEventListener('message', e => { if (e.source === frame.contentWindow && typeof e.data === 'string') heard = true; });
+    frame.addEventListener('load', () => {
+      if (frame.src === 'about:blank') return;
+      try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'player', channel: 'widget' }), '*'); } catch (e) {}
+    });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-yt]');
+      if (!a || a.closest('.sv') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const id = encodeURIComponent(a.dataset.yt), watch = 'https://www.youtube.com/watch?v=' + id;
+      clearTimeout(wait);
+      if (out) { out.hidden = true; out.href = watch; }
+      if (framed && alt) {
+        const pic = a.querySelector('img');
+        alt.querySelector('img').src = pic ? (pic.currentSrc || pic.src) : '';
+        alt.querySelector('a').href = watch;
+        alt.hidden = false;
+        frame.hidden = true;
+      } else {
+        if (alt) alt.hidden = true;
+        frame.hidden = false;
+        heard = false;
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
+        wait = setTimeout(() => { if (!heard && out && dlg.open) out.hidden = false; }, 5000);
+      }
+      dlg.showModal();
+      if (lenis) lenis.stop();
+    });
+    dlg.addEventListener('close', () => { clearTimeout(wait); frame.src = 'about:blank'; if (lenis) lenis.start(); });
+    dlg.querySelector('.x').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  }
+
+  // contact form: builds a ready WhatsApp message, nothing is stored
+  const form = $('#lead'), send = $('#send');
+  if (form && send) {
+    const base = 'https://wa.me/972528790392?text=';
+    const update = () => {
+      const name = $('#f-name').value.trim();
+      const service = $('#f-service').value;
+      const msg = $('#f-msg').value.trim();
+      let text = 'היי אליה, הגעתי מהאתר.';
+      if (name) text += ' קוראים לי ' + name + '.';
+      if (service) text += ' אשמח לשמוע על ' + service + '.';
+      if (msg) text += '\n' + msg;
+      if (!name && !service && !msg) text = 'היי אליה, הגעתי מהאתר ואשמח לשמוע פרטים';
+      send.href = base + encodeURIComponent(text);
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', e => { e.preventDefault(); update(); send.click(); });
+    update();
+  }
+
+  const yr = $('#yr');
+  if (yr) yr.textContent = String(new Date().getFullYear());
+
+  // headlines: split into words so they can rise one after another
+  $$('.split').forEach(h => {
+    let i = 0;
+    const walk = node => {
+      Array.from(node.childNodes).forEach(n => {
+        if (n.nodeType === 3) {
+          const parts = n.textContent.split(/(\s+)/);
+          const frag = document.createDocumentFragment();
+          parts.forEach(p => {
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+            const w = document.createElement('span');
+            w.className = 'w'; w.style.setProperty('--i', i++); w.textContent = p;
+            frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.classList.contains('en')) {
+          n.classList.add('w'); n.style.setProperty('--i', i++);
+        } else if (n.nodeType === 1) {
+          walk(n);
+        }
+      });
+    };
+    walk(h);
+  });
+
+  // soft reveals as things come into view
+  const auto = '.band .head .eye, .sv, .clip, .wi, .brow, .site, .album, .price-card, .step, .ph, .kit li, .rail figure, .filters, .about .facts';
+  $$(auto).forEach(el => {
+    if (el.classList.contains('rv')) return;
+    el.classList.add('rv');
+    const sib = Array.from(el.parentElement.children).filter(x => x.matches(auto));
+    const k = sib.indexOf(el);
+    if (k > 0) el.style.setProperty('--d', (Math.min(k, 7) % 8) * 0.07 + 's');
+  });
+  reveal($$('.rv, .split'));
+
+  // service cards: dark until hovered; then their work fills them (a clip plays, a row of pictures changes one by one,
+  // or the pictures change slowly); on phones, the card at the middle of the screen. Pictures load as the card nears view.
+  const ytCmd = (f, func, args) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} };
+  const ytFrames = new Map();   // the player tells us when it really plays, so its picture shows only then
+  addEventListener('message', e => {
+    const c = ytFrames.get(e.source);
+    if (!c || typeof e.data !== 'string') return;
+    let d; try { d = JSON.parse(e.data); } catch (er) { return; }
+    const st = d.event === 'onStateChange' ? d.info : d.info && d.info.playerState;
+    if (st === 1) c.playing(); else if (st === 2 || st === 0) c.paused();
+  });
+  const loadPics = m => $$('img[data-src]', m).forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+  const svs = $$('.sv').map(card => {
+    const m = $('.sv-m', card), vid = $('video', m), yt = $('.yt', m), tiles = $$('.tile', m), imgs = $$(':scope > img', m);
+    let t = null, k = 0, frame = null, on = false;
+    const start = () => {
+      on = true;
+      card.classList.add('act');
+      loadPics(m);
+      if (vid) {
+        if (!vid.getAttribute('src') && vid.dataset.src) vid.src = vid.dataset.src;
+        const pr = vid.play();
+        if (pr && pr.catch) pr.catch(() => {});
+        vid.classList.add('vis');
+        return;
+      }
+      if (yt) {
+        if (!frame) {
+          const id = encodeURIComponent(yt.dataset.yt), s = parseInt(yt.dataset.start, 10) || 0;
+          frame = document.createElement('iframe');
+          frame.tabIndex = -1;
+          frame.setAttribute('aria-hidden', 'true');
+          frame.allow = 'autoplay; encrypted-media';
+          frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + id
+            + '&start=' + s + '&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&modestbranding=1&enablejsapi=1';
+          frame.addEventListener('load', () => {
+            ytFrames.set(frame.contentWindow, {
+              playing: () => { if (on) frame.classList.add('ready'); else ytCmd(frame, 'pauseVideo'); },
+              paused: () => frame.classList.remove('ready'),
+            });
+            try { frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: yt.dataset.yt, channel: 'widget' }), '*'); } catch (e) {}
+            ytCmd(frame, 'addEventListener', ['onStateChange']);
+          });
+          yt.appendChild(frame);
+        } else {
+          ytCmd(frame, 'playVideo');
+        }
+        return;
+      }
+      if (calm || t) return;
+      if (tiles.length) {   // a row of pictures: one picture at a time gives way to the next
+        t = setInterval(() => {
+          const pics = $$('img', tiles[k]);
+          if (pics.length > 1) pics.forEach(p => p.classList.toggle('on'));
+          k = (k + 1) % tiles.length;
+        }, 1500);
+      } else if (imgs.length > 1) {
+        t = setInterval(() => {
+          imgs[k].classList.remove('on'); k = (k + 1) % imgs.length; imgs[k].classList.add('on');
+        }, 2200);
+      }
+    };
+    const stop = () => {
+      on = false;
+      card.classList.remove('act');
+      if (vid) { vid.pause(); vid.classList.remove('vis'); }
+      if (frame) { frame.classList.remove('ready'); ytCmd(frame, 'pauseVideo'); }
+      clearInterval(t); t = null;
+    };
+    card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') start(); });
+    card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') stop(); });
+    card.addEventListener('focus', start);
+    card.addEventListener('blur', stop);
+    return { card, m, start, stop };
+  });
+  if (svs.length && 'IntersectionObserver' in window) {
+    const near = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      near.unobserve(en.target);
+      loadPics($('.sv-m', en.target));
+    }), { rootMargin: '400px 0px' });
+    svs.forEach(c => near.observe(c.card));
+    if (!fine) {   // phones: the card crossing the middle of the screen plays
+      const mid = new IntersectionObserver(es => es.forEach(en => {
+        const c = svs.find(x => x.card === en.target);
+        if (en.isIntersecting) c.start(); else c.stop();
+      }), { rootMargin: '-42% 0px -42% 0px' });
+      svs.forEach(c => mid.observe(c.card));
+    }
+  } else svs.forEach(c => loadPics(c.m));
+
+  // numbers under the hero: count up once, softly, when they come into view
+  const nums = $$('.st b[data-n]');
+  if (nums.length && !calm && 'IntersectionObserver' in window) {
+    const count = b => {
+      const n = +b.dataset.n, t0 = performance.now(), dur = 1800;
+      const step = now => {
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        b.textContent = '+' + Math.round(n * e);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      b.textContent = '+0';
+      requestAnimationFrame(step);
+    };
+    const seenN = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return;
+      seenN.unobserve(en.target);
+      count(en.target);
+    }), { threshold: 0.6 });
+    nums.forEach(b => seenN.observe(b));
+  }
+
+  // gradient words: one continuous gradient across the words of a line, as before the split
+  const tint = () => $$('.split .g').forEach(g => {
+    const lines = new Map();
+    $$('.w', g).forEach(w => {
+      const r = w.getBoundingClientRect();
+      const k = Math.round(r.top / 8);
+      if (!lines.has(k)) lines.set(k, []);
+      lines.get(k).push([w, r]);
+    });
+    lines.forEach(ws => {
+      const left = Math.min(...ws.map(x => x[1].left)), right = Math.max(...ws.map(x => x[1].right));
+      ws.forEach(([w, r]) => {
+        w.style.backgroundSize = (right - left).toFixed(1) + 'px 100%';
+        w.style.backgroundPosition = (left - r.left).toFixed(1) + 'px 0';
+      });
+    });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(tint);
+  addEventListener('resize', tint);
+
+  // cursor light: a soft halo that trails the pointer, and a glow inside the cell under it
+  const spot = $('.spot');
+  let mx = -999, my = -999, sx = -999, sy = -999;
+  if (fine && !calm && spot) {
+    addEventListener('pointermove', e => {
+      mx = e.clientX; my = e.clientY;
+      if (sx < -900) { sx = mx; sy = my; }
+      spot.classList.add('on');
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => spot.classList.remove('on'));
+  }
+  $$('.sv, .price-card').forEach(c => c.addEventListener('pointermove', e => {
+    const r = c.getBoundingClientRect();
+    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  }));
+
+  // covers: on laptops the section holds still while the covers glide sideways
+  const cov = $('.covers'), rail = cov && $('.rail', cov), fill = cov && $('.bar i', cov);
+  let pinDist = 0;
+  const setupPin = () => {
+    if (!cov || !rail) return;
+    const want = !calm && innerWidth >= 900;
+    cov.classList.toggle('pin', want);
+    if (!want) { cov.style.height = ''; rail.style.transform = ''; pinDist = 0; return; }
+    rail.style.transform = '';
+    pinDist = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    cov.style.height = (innerHeight + pinDist) + 'px';
+  };
+
+  // the marquee drifts on its own and speeds up with the scroll
+  const mq = $('.mq');
+  let mqx = 0, mqHalf = 0;
+  if (mq && !calm) {
+    mq.classList.remove('css');
+    const measure = () => { mqHalf = mq.scrollWidth / 2; };
+    measure(); addEventListener('resize', measure);
+  }
+
+  // waves above the footer: three soft hills of thin orange lines (the same picture as the svg),
+  // rising from below as the page ends and always swelling gently, like a slow sea
+  let wave = null;
+  const wv = $('.waves'), cv = wv && $('canvas', wv), ctx = cv && cv.getContext && cv.getContext('2d');
+  if (ctx) {
+    wv.classList.add('live');
+    const SW = 1600, SB = 520, N = 18;   // the svg's own space: width, baseline, lines per hill
+    const HILLS = [ // x: crest, h: height, sp: speed, ph: phase
+      { x: 330, h: 380, sp: .21, ph: 0 },
+      { x: 1250, h: 330, sp: .17, ph: 2.1 },
+      { x: 800, h: 250, sp: .25, ph: 4.2 },
+    ];
+    let W = 0, H = 0, t = 0, p = 0, inView = true, drawn = false, grad = null, sx = 1, ox = 0;
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = wv.clientWidth; H = wv.clientHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sw = W < 700 ? W * 2.6 : Math.max(1600, W * 1.2);   // wider than the screen, centred; on a phone less so, so whole hills show
+      sx = sw / SW; ox = (W - sw) / 2;
+      grad = ctx.createLinearGradient(ox, 0, ox + sw, 0);
+      grad.addColorStop(0, 'rgba(216,56,26,0)'); grad.addColorStop(.2, '#d8381a'); grad.addColorStop(.5, '#ff9a3c');
+      grad.addColorStop(.8, '#f26906'); grad.addColorStop(1, 'rgba(216,56,26,0)');
+      drawn = false;
+    };
+    size();
+    addEventListener('resize', size);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { inView = es[0].isIntersecting; }, { rootMargin: '160px 0px' }).observe(wv);
+    const ease = v => 1 - Math.pow(1 - v, 3);
+    wave = (dt, vh, vel) => {
+      if (!inView && drawn) return;
+      const r = wv.getBoundingClientRect();
+      const target = calm ? 1 : clamp((vh - r.top) / (r.height * 1.1), 0, 1);
+      p += (target - p) * (calm ? 1 : 0.045);
+      if (!calm) t += dt * (1 + Math.min(Math.abs(vel), 40) * 0.012);
+      const e = ease(p);
+      const lift = (1 - e) * 0.7 * H, sy = (H / SB) * (0.35 + 0.65 * e), fade = 0.25 + 0.75 * e;
+      const step = 8 / sx;   // about 8 screen pixels between points
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = 'round';
+      for (const h of HILLS) {
+        // the hill drifts sideways, breathes up and down, and a long wave travels along it
+        const cx = h.x + Math.sin(t * h.sp + h.ph) * 80;
+        const hh0 = h.h * (0.9 + 0.1 * Math.sin(t * h.sp * 1.3 + h.ph * 1.7));
+        // the svg's own curve: steep on one side, a long soft tail on the other
+        const a1 = 420 * (1 + 0.12 * Math.sin(t * 0.3 + h.ph)), a2 = 260 * (1 + 0.15 * Math.sin(t * 0.26 + h.ph * 1.3));
+        const path = i => {
+          ctx.beginPath();
+          const hh = hh0 * (1 - i * 0.03), dx = (i - 9) * 7 * (1 + 0.6 * Math.sin(t * 0.35 + h.ph + i * 0.08));
+          const top = SB - hh, c = cx + dx;
+          const segs = [[-120, SB, c - a1, SB, c - a2, top, c, top], [c, top, c + a2, top, c + a1, SB, SW + 120, SB]];
+          let first = true;
+          for (const [x0, y0, x1, y1, x2, y2, x3, y3] of segs) {
+            const n = Math.max(12, Math.ceil(Math.abs(x3 - x0) / step));
+            for (let k = first ? 0 : 1; k <= n; k++) {
+              const u = k / n, v = 1 - u;
+              const x = v * v * v * x0 + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u * u * u * x3;
+              let y = v * v * v * y0 + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u * u * u * y3;
+              const b = clamp((SB - y) / hh0, 0, 1);   // how high this point is on the hill
+              y -= Math.sin(x * 0.007 - t * 1.0 + h.ph + i * 0.05) * 14 * b + Math.sin(x * 0.0025 + t * 0.45 + h.ph) * 6 * (0.4 + 0.6 * b);
+              const X = ox + x * sx, Y = H - (SB - y) * sy + lift;
+              if (first) { ctx.moveTo(X, Y); first = false; } else ctx.lineTo(X, Y);
+            }
+          }
+        };
+        ctx.strokeStyle = grad;
+        path(8);   // a soft glow under the middle line
+        [[34, .05], [16, .07], [6, .1]].forEach(([lw, al]) => { ctx.lineWidth = lw; ctx.globalAlpha = al * fade; ctx.stroke(); });
+        ctx.lineWidth = 1.2;
+        for (let i = 0; i < N; i++) {
+          path(i);
+          ctx.globalAlpha = (0.22 + 0.7 * (1 - Math.abs(i - 8) / 10)) * fade;
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      drawn = true;
+    };
+  }
+
+  const par = $$('[data-speed]');
+  let lastY = scrollY, vel = 0, lastT = performance.now();
+
+  const frame = now => {
+    const dt = Math.min(64, now - lastT) / 1000; lastT = now;
+    const y = scrollY, vh = innerHeight;
+    const v = lenis ? lenis.velocity : (y - lastY) / Math.max(dt, 0.001) / 60;
+    lastY = y;
+    vel += (v - vel) * 0.1;
+
+    if (!calm) {
+      // parallax: images drift a little slower than the page
+      for (const el of par) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > vh + 200) continue;
+        const c = r.top + r.height / 2 - vh / 2;
+        el.style.translate = '0 ' + (c * parseFloat(el.dataset.speed)).toFixed(1) + 'px';
+      }
+      if (mq && mqHalf) {
+        mqx += (28 + Math.min(Math.abs(vel) * 9, 260)) * dt;
+        if (mqx >= mqHalf) mqx -= mqHalf;
+        mq.style.transform = 'translate3d(' + (mqx - mqHalf).toFixed(1) + 'px,0,0)';
+      }
+      if (pinDist && cov.classList.contains('pin')) {
+        const r = cov.getBoundingClientRect();
+        const p = clamp(-r.top / pinDist, 0, 1);
+        rail.style.transform = 'translate3d(' + (p * pinDist).toFixed(1) + 'px,0,0)';
+        if (fill) fill.parentElement.style.setProperty('--p', p.toFixed(4));
+      }
+      if (spot && sx > -900) {
+        sx += (mx - sx) * 0.08; sy += (my - sy) * 0.08;
+        spot.style.transform = 'translate3d(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px,0)';
+      }
+    }
+    if (wave) wave(dt, vh, vel);
+    if (lenis) lenis.raf(now);
+    requestAnimationFrame(frame);
+  };
+
+  const ready = () => { setupPin(); if (lenis) lenis.resize(); };
+  addEventListener('resize', ready);
+  addEventListener('load', ready);
+  ready();
+  requestAnimationFrame(frame);
+}
