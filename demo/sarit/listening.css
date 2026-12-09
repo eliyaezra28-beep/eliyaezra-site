@@ -1,0 +1,73 @@
+/* Each album keeps its artwork, player and service links together. */
+.listening-room{padding-top:64px}
+.listening-room .listening-aura{width:100%;height:900px;background:radial-gradient(ellipse at 78% 32%,#b18b2921,transparent 48%),radial-gradient(ellipse at 22% 32%,#a52b3e26,transparent 48%)}
+.listening-room .listen-inner{display:block;padding-bottom:58px}
+.listen-heading{text-align:center;margin-bottom:36px}
+.listen-heading h2{font-size:clamp(42px,4.6vw,70px);line-height:1.12;letter-spacing:-.025em;color:#f6e7cf}
+.listen-heading .listen-intro{font-size:21px;margin:12px 0 0;color:#c9b5a8}
+.listening-albums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));direction:rtl;gap:clamp(36px,6vw,88px);position:relative}
+.listening-albums::after{content:"";position:absolute;right:50%;top:12px;bottom:0;width:1px;background:linear-gradient(transparent,#d3bc8c32 22%,#d3bc8c32 76%,transparent);pointer-events:none}
+.listening-album{min-width:0;position:relative;--album-accent:#f2d565;--album-glow:#b5902b18;scroll-margin-top:26px}
+.listening-album[data-listening-album=hagiga]{--album-accent:#e77b86;--album-glow:#a62c421d}
+.listening-album-heading{text-align:center}
+.listening-album-year{font-size:11px;letter-spacing:2.3px;line-height:1.4;color:#bda996}
+.listening-album-year span{padding-inline:10px;color:var(--album-accent)}
+.listening-album-heading h3{font-size:48px;line-height:1.15;color:var(--album-accent);margin-top:5px}
+.listening-album .finale-scene{height:clamp(240px,24vw,350px);margin:0 0 12px}
+.listening-album .finale-scene .scene-fallback{padding:12px 0}
+/* Continuous movement is scoped to the two records above the players. */
+.listening-album .finale-scene .css3d-record-spin{animation:listening-record-turn 12s linear infinite}
+html[data-motion=off] .listening-album .finale-scene .css3d-record-spin{animation-play-state:paused}
+@keyframes listening-record-turn{from{transform:rotateZ(0deg)}to{transform:rotateZ(360deg)}}
+.album-player{position:relative;isolation:isolate;width:100%;max-width:520px;margin-inline:auto}
+.album-player-card{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,1fr);overflow:hidden;border:1px solid #d6c3a12e;border-radius:12px;background:#191719;box-shadow:0 8px 24px #0002}
+.album-player-stage{position:relative;height:200px;min-width:200px;background:#09090c}
+.album-play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:radial-gradient(ellipse at 50% 0%,var(--album-glow),transparent 75%);color:#f8ebd5;font-size:21px}
+.album-play small{font-size:12px;color:#bdaaa0}
+.album-play-circle{display:grid;place-items:center;width:48px;height:48px;margin-bottom:5px;border-radius:50%;background:var(--album-accent);color:#1d1117;transition:transform 180ms ease}
+.album-play-circle svg{width:26px;height:26px;margin-left:2px}
+.album-play:hover .album-play-circle{transform:scale(1.06)}
+.album-play:focus-visible{outline-offset:-5px}
+.album-embed{position:absolute;inset:0}
+.album-embed iframe{display:block;width:100%;height:100%;min-height:200px;border:0}
+.album-track-panel{min-width:0;height:200px;padding:12px 6px 0}
+.album-track-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 7px 9px;font-size:16px;color:#f4e5d2}
+.album-track-heading span{flex:none;color:#a99890;font-size:11px}
+.album-track-list{height:155px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#68574b #ffffff07;list-style:none;padding:0;margin:0;position:relative}
+.album-track{display:grid;grid-template-columns:20px minmax(0,1fr) 30px 14px;align-items:center;gap:6px;min-height:38px;padding:5px 6px;border-radius:5px;color:#cbbcb4;font-size:14px;line-height:1.25}
+.album-track:hover{background:#ffffff08;color:#fff4e1}
+.album-track[aria-current=true]{background:#ffffff0b;color:var(--album-accent)}
+.track-number,.track-duration{font-family:Arial,sans-serif;font-size:10px;color:#9d8d85;font-variant-numeric:tabular-nums}
+.track-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track-play{opacity:0;display:flex;align-items:center}
+.track-play svg{width:14px;height:14px}
+.album-track:hover .track-play,.album-track[aria-current=true] .track-play{opacity:1}
+.album-player-toolbar{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;padding:8px 13px;border-top:1px solid #d6c3a118}
+.album-now{min-width:0;text-align:right;display:flex;flex-direction:column;gap:2px}
+.album-now strong{font-weight:400;font-size:17px;color:#f4e5d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.album-now span{font-size:11px;color:#a99890}
+.album-controls{display:flex;align-items:center;gap:8px;flex:none}
+.album-controls button{display:grid;place-items:center;width:32px;height:34px;padding:0;border:0;background:transparent;color:#d5c4b3;border-radius:50%}
+.album-controls button:hover{color:var(--album-accent)}
+.album-controls button:disabled{opacity:.3;cursor:default}
+.album-controls svg{display:block;width:19px;height:19px}
+.album-controls .album-toggle{width:36px;height:36px;background:var(--album-accent);color:#1d1117}
+.control-pause{display:none}
+.album-player[data-state=playing] .control-play{display:none}
+.album-player[data-state=playing] .control-pause{display:block}
+.album-player-feedback{font-size:14px;line-height:1.5;padding:9px 2px 0;color:#dac6b5}
+.album-player-feedback a{text-decoration:underline;text-underline-offset:4px;color:var(--album-accent)}
+.album-player [hidden]{display:none}
+@media(min-width:701px) and (max-width:1100px){.album-player-card{grid-template-columns:minmax(0,1fr)}.album-player-stage{height:200px}.album-track-panel{height:188px}.album-track-list{height:143px}}
+@media(max-width:700px){.album-player{max-width:400px}.album-player-card{grid-template-columns:minmax(0,1fr)}.album-player-stage{height:200px}.album-player:not([data-started]) .album-player-stage{display:none}.album-track-panel{height:188px}.album-track-list{height:143px}.album-track{min-height:40px;font-size:15px}.album-player-toolbar{padding-inline:12px}}
+.music-services{display:flex;justify-content:center;gap:30px;direction:ltr;margin-top:20px}
+.music-service{display:flex;flex-direction:column;align-items:center;gap:7px;color:#e5d5c3;font-family:Aran,Arial,sans-serif;font-size:12px;line-height:1.25;padding:4px 6px;min-width:72px}
+.service-logo{display:grid;place-items:center;width:48px;height:48px;border:1px solid #d6c3a12b;background:#fff4d905;border-radius:50%;transition:transform 180ms ease,background 180ms ease,border-color 180ms ease}
+.service-logo svg{display:block;width:25px;height:25px}
+.service-youtube .service-logo svg{width:29px;height:23px}
+.service-apple .service-logo{color:#fff4e1}
+.music-service:hover .service-logo{transform:translateY(-3px);background:#fff4d911;border-color:var(--album-accent)}
+.music-service:focus-visible{border-radius:6px;outline-color:var(--album-accent)}
+@media(max-width:850px){.listening-room{padding-top:48px}.listening-room .listen-inner{padding-bottom:42px}.listen-heading{margin-bottom:30px}.listen-heading h2{font-size:50px}.listen-heading .listen-intro{font-size:20px}.listening-albums{gap:32px}.listening-album-heading h3{font-size:38px}.listening-album .finale-scene{height:250px}.music-services{gap:10px}.music-service{min-width:65px;padding-inline:2px}}
+@media(max-width:700px){.listening-albums{grid-template-columns:minmax(0,1fr);gap:42px}.listening-albums::after{display:none}.listening-album+.listening-album{border-top:1px solid #d3bc8c2b;padding-top:38px}.listen-heading{margin-bottom:28px}.listen-heading h2{font-size:43px;max-width:330px;margin-inline:auto}.listen-heading .listen-intro{font-size:19px;max-width:310px;margin:13px auto 0;line-height:1.4}.listening-album-heading h3{font-size:43px}.listening-album .finale-scene{height:clamp(245px,70vw,350px);margin-bottom:10px}.music-services{gap:28px;margin-top:18px}.music-service{font-size:12px;min-width:72px}.listening-album-year{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.listening-album .finale-scene .css3d-record-spin{animation:none}.service-logo,.album-play-circle{transition:none}.music-service:hover .service-logo,.album-play:hover .album-play-circle{transform:none}}

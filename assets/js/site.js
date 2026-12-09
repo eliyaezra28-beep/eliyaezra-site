@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = document.documentElement;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('rm');   // the system setting, or calm motion from the accessibility panel
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -11,6 +11,7 @@
   let lenis = null;
   if (!calm && window.Lenis) {
     lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -84 } });
+    window.__lenis = lenis;   // the accessibility panel stops it when motion is turned down
   }
 
   let io = null;

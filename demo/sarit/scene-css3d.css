@@ -1,0 +1,47 @@
+/* DOM-attached dimensional objects. Source artwork keeps its original colors. */
+.css3d-stage{position:absolute;inset:0;z-index:3;pointer-events:none;perspective:none;direction:ltr;isolation:auto}
+.css3d-stage,.css3d-stage *{box-sizing:border-box;font-family:Aran,Arial,sans-serif;font-weight:400}
+.css3d-world{position:absolute;left:50%;top:49%;width:0;height:0;transform-origin:0 0;transform-style:flat}
+.css3d-assembly{position:absolute;left:-150px;top:-150px;width:300px;height:300px;overflow:visible;transform-origin:50% 50%;transform-style:flat;perspective:none;--label:#bc2938;--jacket:#a62230;--spine:#601a25}
+.css3d-cinderella{--label:#efcf43;--jacket:#e7c947;--spine:#9d801c}
+.css3d-jacket{position:absolute;inset:0;width:300px;height:300px;z-index:5;transform-style:preserve-3d}
+.css3d-jacket-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--jacket)}
+.css3d-jacket-front{transform:translateZ(calc(var(--jacket-depth)/2));overflow:hidden;box-shadow:0 0 1px #fff5,0 12px 29px #1c080a35}
+.css3d-jacket-front::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#fff1 0,transparent 14%,transparent 86%,#1209070d);box-shadow:inset 0 0 0 1px #ffffff15;pointer-events:none}
+.css3d-stage .css3d-cover-image{position:absolute;display:block;max-width:none;max-height:none;object-fit:fill;user-select:none}
+.css3d-jacket-back{transform:rotateY(180deg) translateZ(calc(var(--jacket-depth)/2));background:linear-gradient(130deg,#ffffff1a,transparent 65%,#0003),var(--jacket);box-shadow:inset 0 0 0 1px #ffffff25}
+.css3d-jacket-edge{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(90deg,#0003,#ffffff25 18%,var(--spine) 29%,var(--spine) 69%,#fff4 84%,#0005)}
+.css3d-jacket-left,.css3d-jacket-right{width:var(--jacket-depth);height:300px;top:0}
+.css3d-jacket-left{left:calc(var(--jacket-depth)/-2);transform:rotateY(-90deg)}
+.css3d-jacket-right{left:calc(100% - var(--jacket-depth)/2);transform:rotateY(90deg);background:linear-gradient(90deg,var(--spine) 0 15%,#d8c69d 16% 32%,#4b2c1d 34% 44%,#f2e2bd 45% 58%,#6b452a 59% 70%,#e3cc9e 71% 85%,var(--spine) 86%)}
+.css3d-jacket-top,.css3d-jacket-bottom{width:300px;height:var(--jacket-depth);left:0;background:linear-gradient(0deg,#0007,var(--spine) 20%,#e7c69770 46%,var(--spine) 72%,#0007)}
+.css3d-jacket-top{top:calc(var(--jacket-depth)/-2);transform:rotateX(90deg)}
+.css3d-jacket-bottom{top:calc(100% - var(--jacket-depth)/2);transform:rotateX(-90deg)}
+.css3d-spine-type{position:absolute;left:-3px;top:25px;width:6px;height:250px;writing-mode:vertical-rl;color:#fff3d0;font-size:5px;letter-spacing:1px;line-height:6px;text-align:center;white-space:nowrap;transform:translateX(-3.5px) rotateY(-90deg);backface-visibility:hidden}
+.css3d-jacket-shadow{position:absolute;inset:4px;transform:translate3d(7px,16px,calc(var(--jacket-depth)/-2 - 2px));background:#25101523;box-shadow:0 18px 28px #25101542}
+.css3d-record{position:absolute;left:50%;top:50%;width:288px;height:288px;margin-left:-144px;margin-top:-144px;transform-style:flat;border-radius:50%;background:#090b0d;box-shadow:2px 1px 0 #41464a,4px 3px 0 #060708,5px 4px 0 #060708,10px 13px 19px #17080e33}
+.css3d-record-spin{position:absolute;inset:0;transform-style:flat;transform-origin:center;border-radius:50%;pointer-events:none;will-change:transform}
+.css3d-disc-face{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 2.1px,#a8b1b316 2.5px,#0005 3px,transparent 4.3px),radial-gradient(circle,#090a0b 0 33%,#111316 34%,#06080a 69%,#4c5053 69.5%,#060708 70.5%);box-shadow:inset 0 0 0 1px #999a9b66,inset 0 0 0 4px #050607,inset 0 0 0 5px #b7b8b815,0 1px 1px #020304}
+.css3d-runout{position:absolute;inset:15px;border-radius:50%;border:1px solid #74797c26;box-shadow:inset 0 0 0 28px #00000008,inset 0 0 0 29px #73777b14,inset 0 0 0 63px #00000008,inset 0 0 0 64px #a7afb420}
+.css3d-label{position:absolute;width:91px;height:91px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #1a111955;background:radial-gradient(circle,transparent 0 21px,#28160f2b 21.4px 21.9px,transparent 22.4px 39.5px,#28160f38 40px 40.4px,transparent 40.9px),linear-gradient(130deg,#fff2,transparent 57%,#0001),var(--label);color:#221616;text-align:center;box-shadow:0 0 0 1px #ffffff0c}
+.css3d-label-artist,.css3d-label-title,.css3d-label-latin,.css3d-label-side{position:absolute;left:0;width:100%;display:block;white-space:nowrap;line-height:1}
+.css3d-label-artist{top:16px;font-size:12px}
+.css3d-label-title{top:30px;font-size:11px}
+.css3d-label-latin{top:63px;font-size:5px;letter-spacing:1.4px;direction:ltr}
+.css3d-label-side{top:72px;font-size:7px;direction:ltr}
+.css3d-spindle{position:absolute;left:50%;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border:1px solid #c4bba278;background:#070809;border-radius:50%;box-shadow:0 0 0 .6px #0009,inset 1px 1px 1px #000}
+.css3d-disc-glint{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -38deg,transparent 0deg,transparent 21deg,#c4d0d75c 39deg,#d5dde128 46deg,transparent 62deg,transparent 193deg,#9aa5ad4a 214deg,#d9e2e62e 224deg,transparent 244deg,transparent 360deg);mask-image:radial-gradient(circle,transparent 0 46px,#000 49px 140px,transparent 143px);-webkit-mask-image:radial-gradient(circle,transparent 0 46px,#000 49px 140px,transparent 143px)}
+.css3d-ground-shadow{position:absolute;z-index:0;left:-285px;top:210px;width:570px;height:75px;background:radial-gradient(ellipse at center,#2d0d144d,transparent 68%);transform:rotateX(69deg);border-radius:50%}
+/* Match the contact shadow to the single-product frames, keeping it clear
+   of the listening controls as those products grow. */
+.three-scene[data-scene="hagiga"] .css3d-ground-shadow,.three-scene[data-scene="cinderella"] .css3d-ground-shadow{top:150px}
+.three-scene[data-scene="finale"] .css3d-ground-shadow{top:145px;left:-240px;width:480px}
+.css3d-loops{position:absolute;z-index:0;left:0;top:0;width:0;height:0;transform-style:flat}
+.css3d-loop{position:absolute;width:455px;height:235px;left:-227.5px;top:-117.5px;transform-style:flat}
+.css3d-loop-1{transform:translate3d(-85px,-26px,-130px) rotateX(38deg) rotateY(-24deg) rotateZ(-36deg)}
+.css3d-loop-2{width:325px;height:185px;left:-162.5px;top:-92.5px;transform:translate3d(195px,91px,-105px) rotateX(-24deg) rotateY(27deg) rotateZ(24deg)}
+.css3d-loop-plane{position:absolute;inset:0;border:8px solid #8c2834;border-radius:50%;box-shadow:inset 0 1px 1px #fff3,0 1px 1px #30101677;backface-visibility:visible}
+.css3d-loops-gold .css3d-loop-1{transform:translate3d(-70px,-38px,-135px) rotateX(47deg) rotateY(-27deg) rotateZ(-37deg)}
+.css3d-loops-gold .css3d-loop-2{transform:translate3d(161px,93px,-125px) rotateX(-28deg) rotateY(20deg) rotateZ(27deg)}
+@media(max-width:600px){.css3d-stage{perspective-origin:50% 48%}.css3d-world{top:47%}}
+@media(prefers-reduced-motion:reduce){.css3d-stage *{animation:none!important;transition:none!important}}
