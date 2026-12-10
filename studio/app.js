@@ -29,7 +29,8 @@ const WORK = [
 ];
 const payOf = (k) => PAY.find((p) => p.k === k) || PAY[5];
 const workOf = (k) => WORK.find((w) => w.k === k) || WORK[0];
-const DEFAULT_WA = 'היי {שם}, מה שלומך? רק מזכיר לגבי {עבודה}: נשארה יתרה של {יתרה}{עד_תאריך}. תודה רבה, אליה';
+const DEFAULT_WA = 'היי {שם} 👋\nכאן קלודט, המזכירה הדיגיטלית של אליה עזרא סטודיו 🤖\n\nמזכירה לך שנשארה יתרה של *{יתרה}* עבור {עבודה}\n📅 מועד התשלום: {מועד}\n\nאם כבר שילמת, אפשר להתעלם מההודעה 🙏\nיום נפלא!';
+const OLD_WA = ['היי {שם}, מה שלומך? רק מזכיר לגבי {עבודה}: נשארה יתרה של {יתרה}{עד_תאריך}. תודה רבה, אליה', 'היי {שם}, מה שלומך? רציתי להזכיר לגבי {עבודה}. נשארה יתרה של {יתרה}{עד_תאריך}. אפשר להעביר בביט, בפייבוקס או בהעברה בנקאית. תודה רבה, אליה'];
 
 // ---------- מצב ----------
 let token = localStorage.getItem(LS.token) || '';
@@ -107,7 +108,7 @@ function normalize(d) {
   d = d || emptyData();
   d.clients ||= []; d.jobs ||= []; d.deleted ||= {}; d.settings ||= {};
   if (!d.services || !d.services.length) d.services = (window.STUDIO_SERVICES || []).map((s) => ({ ...s }));
-  d.settings.wa ||= DEFAULT_WA;
+  if (!d.settings.wa || OLD_WA.includes(d.settings.wa)) d.settings.wa = DEFAULT_WA;
   return d;
 }
 
@@ -399,8 +400,8 @@ function viewSettings() {
   </div>
   <div class="sec ccard" style="padding:16px">
     <h3>הודעת תזכורת תשלום בוואטסאפ</h3>
-    <label class="field"><textarea id="waTpl" rows="5">${esc(data.settings.wa)}</textarea></label>
-    <p class="hint">משתנים: {שם} {עבודה} {יתרה} {עד_תאריך}</p>
+    <label class="field"><textarea id="waTpl" rows="9">${esc(data.settings.wa)}</textarea></label>
+    <p class="hint">משתנים: {שם} {עבודה} {יתרה} {מועד}. שורה עם {מועד} נמחקת כשאין תאריך יעד. כוכביות = הדגשה בוואטסאפ.</p>
     <button class="btn sm" type="button" id="waReset" style="width:max-content">חזרה לנוסח הרגיל</button>
   </div>
   <div class="sec ccard" style="padding:16px">
@@ -715,15 +716,18 @@ function waRemind(cid) {
   if (!c.phone) { toast('אין טלפון ללקוח. אפשר להוסיף אותו בכרטיס הלקוח.'); openClient(cid); return; }
   const sum = js.reduce((s, j) => s + (leftOf(j) || 0), 0);
   const dues = js.map(dueOf).filter(Boolean).sort();
-  const work = js.length === 1 ? serviceName(js[0]) : js.map(serviceName).join(', ');
+  const work = js.length === 1 ? serviceName(js[0]) : 'העבודות הבאות:\n' + js.map((j) => `• ${serviceName(j)}${leftOf(j) != null ? ' · ' + moneyT(leftOf(j)) : ''}`).join('\n');
+  const due = dues.length ? fd(dues[0]) : '';
   const text = (data.settings.wa || DEFAULT_WA)
+    .split('\n').filter((line) => due || !line.includes('{מועד}')).join('\n')
     .replaceAll('{שם}', c.name)
     .replaceAll('{עבודה}', work)
     .replaceAll('{יתרה}', sum ? moneyT(sum) : 'שעדיין פתוחה')
-    .replaceAll('{עד_תאריך}', dues.length ? `, לתשלום עד ${fd(dues[0])}` : '');
+    .replaceAll('{מועד}', due)
+    .replaceAll('{עד_תאריך}', due ? `, לתשלום עד ${due}` : '');
   // תצוגה מקדימה של ההודעה, ואז פתיחה בוואטסאפ
   const url = `https://wa.me/${normPhone(c.phone)}?text=${encodeURIComponent(text)}`;
-  ask({ title: `תזכורת ל${c.name}`, html: `<div class="waprev">${esc(text)}</div><a class="btn wa wide" href="${esc(url)}" target="_blank" rel="noopener" id="waGo">פתיחה בוואטסאפ</a>`, ok: 'סגירה', cancel: null });
+  ask({ title: `תזכורת ל${c.name}`, html: `<div class="waprev">${esc(text).replace(/\*([^*\n]+)\*/g, '<b>$1</b>')}</div><a class="btn wa wide" href="${esc(url)}" target="_blank" rel="noopener" id="waGo">פתיחה בוואטסאפ</a>`, ok: 'סגירה', cancel: null });
   setTimeout(() => { const g = $('#waGo'); if (g) g.onclick = () => { $('#dlgOk').click(); }; }, 0);
 }
 
