@@ -177,23 +177,58 @@ details.prow{scroll-margin-top:110px}
 /* bare pages: card and Shabbat */
 body.bare{min-height:100vh;display:flex;flex-direction:column}
 .bare-main{flex:1;display:grid;place-items:center;padding:clamp(28px,5vw,64px) 20px}
-.vcard{width:min(440px,100%);text-align:center}
-.vcard .lg{width:170px;margin:0 auto 26px}
-.vcard .ph{width:150px;height:150px;margin:0 auto 18px;border-radius:50%;overflow:hidden;border:2px solid var(--or);box-shadow:0 20px 50px -20px rgba(242,105,6,.8)}
-.vcard .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.vcard h1{font-size:clamp(36px,8vw,48px);margin:0}
-.vcard .tag{margin:8px 0 26px;color:var(--am);letter-spacing:.2em;font-size:14px;font-weight:500}
-.vcard .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.vcard .acts .btn{width:100%}
-.vcard .save{margin-top:12px;width:100%}
-.vcard .svcs{margin:26px auto 0;color:var(--mut);font-size:15.5px;line-height:1.7;max-width:22em}
-.vcard .where{margin-top:14px;color:var(--dim);font-size:14.5px}
+.vcard{position:relative;width:min(440px,100%);text-align:center;border-radius:30px;background:linear-gradient(180deg,#17100b 0%,#17100b 38%,#0f0a07 72%,#0c0806 100%);border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(242,105,6,.45),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden;isolation:isolate}
+.vcard::before{content:"";position:absolute;inset:auto -30% -20% -30%;height:60%;background:radial-gradient(closest-side,rgba(242,105,6,.16),transparent);z-index:-1;pointer-events:none}
+.vcard .vtop{position:relative;aspect-ratio:6/5;overflow:hidden}
+.vcard .vtop .vph{width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:vc-zoom 18s var(--ease) both}
+.vcard .vtop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,8,6,.35) 0%,rgba(12,8,6,0) 22%,rgba(12,8,6,0) 52%,#17100b 100%);pointer-events:none}
+.vcard .vtop .lg{position:absolute;top:18px;inset-inline-start:18px;width:104px;height:auto;z-index:1;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55))}
+.vcard .in{position:relative;padding:0 24px 26px;margin-top:-54px}
+.vcard .hey{margin:0 0 2px;color:var(--am);font-size:15px;font-weight:500;letter-spacing:.04em}
+.vcard h1{font-size:clamp(40px,10vw,50px);line-height:1.05;margin:0}
+.vcard .role{margin:10px 0 0;color:var(--mut);font-size:15.5px}
+.vcard .role .dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--or);vertical-align:middle;margin:0 8px}
+.vcard .proof{justify-content:center;margin:18px 0 0;padding:0;text-align:start}
+.vcard .proof .avs img{width:34px;height:34px;border-color:#140e0a}
+.vcard .invite{margin:22px auto 16px;font-size:17.5px;line-height:1.55;color:var(--ink);max-width:20em}
+.vcard .cta{width:100%;min-height:56px;font-size:17px;background:linear-gradient(270deg,#ff9a3d,#f26906 55%,#e2501a);box-shadow:0 16px 40px -14px rgba(242,105,6,.9)}
+.vcard .cta svg{width:22px;height:22px}
+.vcard .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.vcard .acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-size:14.5px;font-weight:500;transition:border-color .25s,background .25s,transform .3s var(--ease)}
+.vcard .acts a svg{width:22px;height:22px;color:var(--am)}
+.vcard .acts a:hover{border-color:var(--or);background:rgba(242,105,6,.08);transform:translateY(-2px)}
+.vcard .save{width:100%;margin-top:10px;min-height:52px}
+.vcard .save svg,.vcard .share svg{color:var(--am)}
+.vcard .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 0;padding:16px 0;border-block:1px solid var(--line2)}
+.vcard .nums div+div{border-inline-start:1px solid var(--line2)}
+.vcard .nums b{display:block;font-size:24px;font-weight:500;line-height:1.2;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vcard .nums span{display:block;color:var(--mut);font-size:13.5px}
+.vcard h2{margin:24px 0 12px;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.03em}
+.vcard .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.vcard .chips a{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,160,90,.22);background:rgba(242,105,6,.06);font-size:14.5px;transition:border-color .25s,background .25s}
+.vcard .chips a:hover{border-color:var(--or);background:rgba(242,105,6,.14)}
+.vcard .work{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.vcard .work a{display:block;border-radius:12px;overflow:hidden;aspect-ratio:1}
+.vcard .work img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.vcard .work a:hover img{transform:scale(1.05)}
+.vcard .all{display:inline-block;margin-top:14px;font-size:15px;font-weight:500;border-bottom:1px solid rgba(255,173,92,.45);padding-bottom:2px}
+.vcard .all:hover{color:var(--am)}
+.vcard .share{width:100%;margin-top:24px}
+.vcard .where{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;color:var(--dim);font-size:14.5px}
+.vcard .where svg{width:16px;height:16px}
+.vcard .in>*{animation:vc-up .7s var(--ease) both}
+.vcard .in>:nth-child(2){animation-delay:.05s}.vcard .in>:nth-child(3){animation-delay:.1s}.vcard .in>:nth-child(4){animation-delay:.15s}
+.vcard .in>:nth-child(5){animation-delay:.2s}.vcard .in>:nth-child(6){animation-delay:.25s}.vcard .in>:nth-child(n+7){animation-delay:.3s}
+@keyframes vc-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes vc-zoom{from{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.vcard .in>*,.vcard .vtop .vph{animation:none}}
+@media (max-width:480px){.bare-main:has(.vcard){padding:14px 12px 8px}.vcard .in{padding:0 18px 22px}}
 .bare-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:20px;color:var(--dim);font-size:14px}
 .bare-foot a:hover{color:var(--ink)}
 .status{min-height:1.4em;color:var(--am);font-size:14.5px;margin:10px 0 0}
 
 .shab{width:min(720px,100%);text-align:center}
-.shab .lg{width:160px;margin:0 auto 18px}
+.shab .lg{width:160px;height:auto;margin:0 auto 18px}
 .shab .bsd{display:block;color:var(--dim);font-size:14px;margin-bottom:10px}
 .shab h1{font-size:clamp(40px,8vw,72px);line-height:1.05;margin:0 0 30px}
 .shab .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:18px;align-items:stretch;text-align:start}
