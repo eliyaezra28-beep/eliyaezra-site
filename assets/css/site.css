@@ -507,6 +507,7 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
   .st b{font-size:clamp(17px,5.4vw,22px)}
   .st span{margin-top:6px;font-size:11.5px}
   .st .lx{display:none}
+  .hero{padding-bottom:40px}
   .proof{flex:1 1 100%;justify-content:center;margin-top:4px}
   .mqw.lg img{height:calc(36px * var(--k,1));margin-inline:22px}
   .chip.a{inset-inline-end:-6px;top:18px}

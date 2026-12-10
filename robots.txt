@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /demo/
+Disallow: /studio/
 Allow: /
 
 Sitemap: https://eliyaezra.com/sitemap.xml
