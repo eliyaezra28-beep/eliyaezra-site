@@ -29,7 +29,7 @@ const WORK = [
 ];
 const payOf = (k) => PAY.find((p) => p.k === k) || PAY[5];
 const workOf = (k) => WORK.find((w) => w.k === k) || WORK[0];
-const DEFAULT_WA = 'היי {שם}, מה שלומך? רציתי להזכיר לגבי {עבודה}. נשארה יתרה של {יתרה}{עד_תאריך}. אפשר להעביר בביט, בפייבוקס או בהעברה בנקאית. תודה רבה, אליה';
+const DEFAULT_WA = 'היי {שם}, מה שלומך? רק מזכיר לגבי {עבודה}: נשארה יתרה של {יתרה}{עד_תאריך}. תודה רבה, אליה';
 
 // ---------- מצב ----------
 let token = localStorage.getItem(LS.token) || '';
@@ -81,6 +81,7 @@ const serviceName = (j) => j.title || j.serviceName || 'סוג העבודה לא
 
 // ---------- תקשורת ----------
 async function api(path, opts = {}) {
+  if (window.STUDIO_DEMO_API) return window.STUDIO_DEMO_API(path, opts);
   const r = await fetch(API + path, {
     method: opts.method || 'GET',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
@@ -455,6 +456,25 @@ function closeSheet() {
   const f = sheetOnClose; sheetOnClose = null; if (f) f();
 }
 
+// חלון אישור/הזנה בתוך האפליקציה. מחזיר Promise: true/false, או מערך ערכים כשיש שדות.
+function ask({ title, text = '', fields = null, ok = 'אישור', cancel = 'ביטול', danger = false, html = '' }) {
+  return new Promise((resolve) => {
+    const dlg = $('#dlg');
+    $('#dlgTitle').textContent = title;
+    $('#dlgText').textContent = text;
+    $('#dlgFields').innerHTML = html + (fields || []).map((f, i) => `<label class="field"><span>${esc(f.label)}</span><input data-f="${i}" type="${f.type || 'text'}" ${f.inputmode ? `inputmode="${f.inputmode}"` : ''} value="${esc(f.value || '')}" autocomplete="${f.autocomplete || 'off'}"></label>`).join('');
+    $('#dlgOk').textContent = ok;
+    $('#dlgOk').className = 'btn sm ' + (danger ? 'danger-ok' : 'p');
+    $('#dlgCancel').textContent = cancel;
+    $('#dlgCancel').hidden = cancel === null;
+    dlg.hidden = false;
+    const first = $('[data-f]', dlg); setTimeout(() => (first || $('#dlgOk')).focus(), 30);
+    const done = (v) => { dlg.hidden = true; $('#dlgForm').onsubmit = null; $('#dlgCancel').onclick = null; resolve(v); };
+    $('#dlgForm').onsubmit = (e) => { e.preventDefault(); done(fields ? $$('[data-f]', dlg).map((i) => i.value.trim()) : true); };
+    $('#dlgCancel').onclick = () => done(fields ? null : false);
+  });
+}
+
 function toast(t) {
   const el = $('#toast');
   el.textContent = t; el.classList.add('on');
@@ -524,7 +544,7 @@ function openJob(id, preset = {}) {
     $('#jPays', body).innerHTML = (j.payments || []).length
       ? j.payments.map((p, i) => `<div class="pay"><span class="grow"><b>${money(p.amount)}</b> <span class="dim">· ${fd(p.date)}${p.note ? ' · ' + esc(p.note) : ''}</span></span><button type="button" class="del" data-del="${i}" aria-label="מחיקת תשלום">✕</button></div>`).join('')
       : `<p class="hint">עוד לא התקבל תשלום.</p>`;
-    $$('[data-del]', body).forEach((b) => b.onclick = () => { if (confirm('למחוק את התשלום הזה?')) { j.payments.splice(+b.dataset.del, 1); renderSum(); } });
+    $$('[data-del]', body).forEach((b) => b.onclick = async () => { if (await ask({ title: 'למחוק את התשלום הזה?', ok: 'מחיקה', danger: true })) { j.payments.splice(+b.dataset.del, 1); autoPay(); renderSum(); } });
   };
   const autoPay = () => {
     // הצעה אוטומטית למצב תשלום לפי הסכומים, בלי לדרוס שוטף או מצבים מיוחדים
@@ -578,8 +598,8 @@ function openJob(id, preset = {}) {
   };
   if (!isNew) {
     $('#jArchive', body).onclick = () => { const o = data.jobs.find((x) => x.id === j.id); o.archived = !o.archived; o.u = now(); closeSheet(); changed(); toast(o.archived ? 'הועבר לארכיון' : 'הוחזר מהארכיון'); };
-    $('#jDelete', body).onclick = () => {
-      if (!confirm('למחוק את העבודה וכל התשלומים שלה? אי אפשר לבטל.')) return;
+    $('#jDelete', body).onclick = async () => {
+      if (!(await ask({ title: 'למחוק את העבודה?', text: 'העבודה וכל התשלומים שלה יימחקו. אי אפשר לבטל. אם רק סיימת אותה, עדיף לסמן ״סגורה״ או להעביר לארכיון.', ok: 'מחיקה', danger: true }))) return;
       data.jobs = data.jobs.filter((x) => x.id !== j.id); data.deleted[j.id] = now();
       closeSheet(); changed(); toast('העבודה נמחקה');
     };
@@ -617,11 +637,10 @@ function bindPicker(root, done) {
   };
   q.oninput = draw; draw();
   setTimeout(() => q.focus(), 50);
-  $('#pkManual', root).onclick = () => {
-    const name = prompt('שם הלקוח', q.value.trim());
-    if (!name) return;
-    const phone = prompt('טלפון (לא חובה)', '') || '';
-    done(addClient(name.trim(), phone.trim()));
+  $('#pkManual', root).onclick = async () => {
+    const v = await ask({ title: 'לקוח חדש', fields: [{ label: 'שם', value: q.value.trim() }, { label: 'טלפון (לא חובה)', type: 'tel', inputmode: 'tel' }], ok: 'הוספה' });
+    if (!v || !v[0]) return;
+    done(addClient(v[0], v[1] || ''));
   };
 }
 function addClient(name, phone) {
@@ -665,22 +684,22 @@ function openClient(id) {
   $('#cNewJob', body).onclick = () => { closeSheet(); openJob(null, { clientId: id }); };
   if ($('#cPaid', body)) $('#cPaid', body).onclick = () => { closeSheet(); markClientPaid(id); };
   if ($('#cWa', body)) $('#cWa', body).onclick = () => waRemind(id);
-  $('#cDel', body).onclick = () => {
-    if (js.length) { alert('יש ללקוח עבודות. קודם מוחקים או מעבירים אותן.'); return; }
-    if (!confirm('למחוק את הלקוח?')) return;
+  $('#cDel', body).onclick = async () => {
+    if (js.length) { await ask({ title: 'אי אפשר למחוק', text: 'יש ללקוח עבודות. קודם מוחקים אותן.', cancel: null, ok: 'הבנתי' }); return; }
+    if (!(await ask({ title: `למחוק את ${c.name}?`, ok: 'מחיקה', danger: true }))) return;
     data.clients = data.clients.filter((x) => x.id !== id); data.deleted[id] = now();
     sheetOnClose = null; closeSheet(); changed();
   };
 }
 
-function markClientPaid(cid) {
+async function markClientPaid(cid) {
   const c = clientById(cid);
   const js = jobsOf(cid).filter(owes);
   const unknown = js.filter((j) => leftOf(j) == null);
   const sum = js.reduce((s, j) => s + (leftOf(j) || 0), 0);
   if (!js.length) return;
-  const msg = `לסמן שהתקבלו ${moneyT(sum)} מ${c.name}${js.length > 1 ? ` על ${js.length} עבודות` : ''}?` + (unknown.length ? `\n${unknown.length} עבודות בלי מחיר יסומנו כ״שולם״ בלי סכום.` : '');
-  if (!confirm(msg)) return;
+  const text = `יירשם תשלום של ${moneyT(sum)} מ${c.name}${js.length > 1 ? ` על ${js.length} עבודות` : ''}, בתאריך של היום.` + (unknown.length ? `\n${unknown.length} עבודות בלי מחיר יסומנו כ״שולם״ בלי סכום.` : '');
+  if (!(await ask({ title: 'לסמן ששולם?', text, ok: 'כן, שולם' }))) return;
   for (const j of js) {
     const l = leftOf(j);
     if (l) j.payments.push({ id: uid(), amount: l, date: today(), note: 'סומן כשולם' });
@@ -698,11 +717,14 @@ function waRemind(cid) {
   const dues = js.map(dueOf).filter(Boolean).sort();
   const work = js.length === 1 ? serviceName(js[0]) : js.map(serviceName).join(', ');
   const text = (data.settings.wa || DEFAULT_WA)
-    .replaceAll('{שם}', c.name.split(' ')[0])
+    .replaceAll('{שם}', c.name)
     .replaceAll('{עבודה}', work)
     .replaceAll('{יתרה}', sum ? moneyT(sum) : 'שעדיין פתוחה')
     .replaceAll('{עד_תאריך}', dues.length ? `, לתשלום עד ${fd(dues[0])}` : '');
-  window.open(`https://wa.me/${normPhone(c.phone)}?text=${encodeURIComponent(text)}`, '_blank');
+  // תצוגה מקדימה של ההודעה, ואז פתיחה בוואטסאפ
+  const url = `https://wa.me/${normPhone(c.phone)}?text=${encodeURIComponent(text)}`;
+  ask({ title: `תזכורת ל${c.name}`, html: `<div class="waprev">${esc(text)}</div><a class="btn wa wide" href="${esc(url)}" target="_blank" rel="noopener" id="waGo">פתיחה בוואטסאפ</a>`, ok: 'סגירה', cancel: null });
+  setTimeout(() => { const g = $('#waGo'); if (g) g.onclick = () => { $('#dlgOk').click(); }; }, 0);
 }
 
 function openAlerts() {
@@ -740,18 +762,19 @@ function bindSettings() {
     const f = e.target.files[0]; if (!f) return;
     try {
       const j = JSON.parse(await f.text()); const d = normalize(j.data || j);
-      if (!confirm(`לשחזר מהקובץ? ${d.clients.length} לקוחות ו־${d.jobs.length} עבודות יחליפו את הנתונים הנוכחיים.`)) return;
+      if (!(await ask({ title: 'לשחזר מהקובץ?', text: `${d.clients.length} לקוחות ו־${d.jobs.length} עבודות יחליפו את הנתונים הנוכחיים. גיבוי של היום נשמר בשרת.`, ok: 'שחזור', danger: true }))) return;
       d.jobs.forEach((x) => x.u = now()); d.clients.forEach((x) => x.u = now()); d.deleted = {};
       data = d; changed(); toast('שוחזר');
     } catch { toast('הקובץ לא תקין'); }
   };
   $('#changePw').onclick = async () => {
-    const o = prompt('הסיסמה הנוכחית'); if (!o) return;
-    const n = prompt('סיסמה חדשה (6 תווים לפחות)'); if (!n) return;
+    const v = await ask({ title: 'שינוי סיסמה', fields: [{ label: 'הסיסמה הנוכחית', type: 'password', autocomplete: 'current-password' }, { label: 'סיסמה חדשה (6 תווים לפחות)', type: 'password', autocomplete: 'new-password' }], ok: 'עדכון' });
+    if (!v || !v[0] || !v[1]) return;
+    const [o, n] = v;
     try { const r = await api('/api/password', { method: 'POST', body: { oldPassword: o, newPassword: n } }); token = r.token; localStorage.setItem(LS.token, token); toast('הסיסמה עודכנה. מכשירים אחרים יתבקשו להתחבר מחדש.'); }
     catch (e) { toast(e.message === 'bad_password' ? 'הסיסמה הנוכחית לא נכונה' : 'לא עודכן'); }
   };
-  $('#logoutBtn').onclick = () => { if (confirm('לצאת מהחשבון במכשיר הזה?')) logout(); };
+  $('#logoutBtn').onclick = async () => { if (await ask({ title: 'לצאת מהחשבון במכשיר הזה?', ok: 'יציאה', danger: true })) logout(); };
 }
 
 function openServices() {
@@ -766,14 +789,14 @@ function openServices() {
       </div>
       <button class="btn sm" type="button" id="sReset">טעינה מחדש מהמחירון באתר</button>`);
     $$('[data-sp]', body).forEach((i) => i.onchange = () => { const s = data.services.find((x) => x.id === i.dataset.sp); const v = i.value.replace(/[^\d.]/g, ''); s.price = v ? Number(v) : null; data.settingsU = now(); changed(); });
-    $$('[data-sd]', body).forEach((b) => b.onclick = () => { if (!confirm('למחוק את השירות מהרשימה? עבודות קיימות לא ישתנו.')) return; data.services = data.services.filter((x) => x.id !== b.dataset.sd); data.settingsU = now(); changed(); draw(); });
+    $$('[data-sd]', body).forEach((b) => b.onclick = async () => { if (!(await ask({ title: 'למחוק את השירות מהרשימה?', text: 'עבודות קיימות לא ישתנו.', ok: 'מחיקה', danger: true }))) return; data.services = data.services.filter((x) => x.id !== b.dataset.sd); data.settingsU = now(); changed(); draw(); });
     $('#sAdd', body).onclick = () => {
       const name = $('#sName', body).value.trim(); if (!name) return;
       const v = $('#sPrice', body).value.replace(/[^\d.]/g, '');
       data.services.push({ id: 'c-' + uid(), cat: $('#sCat', body).value.trim() || 'אחר', name, price: v ? Number(v) : null });
       data.settingsU = now(); changed(); draw();
     };
-    $('#sReset', body).onclick = () => { if (!confirm('להחליף את רשימת השירותים במחירון שבאתר?')) return; data.services = (window.STUDIO_SERVICES || []).map((s) => ({ ...s })); data.settingsU = now(); changed(); draw(); };
+    $('#sReset', body).onclick = async () => { if (!(await ask({ title: 'להחליף את רשימת השירותים במחירון שבאתר?' }))) return; data.services = (window.STUDIO_SERVICES || []).map((s) => ({ ...s })); data.settingsU = now(); changed(); draw(); };
   };
   draw();
 }
@@ -804,10 +827,11 @@ function parseVcf(text) {
 
 // ---------- Service Worker והתראות ----------
 async function registerSW() {
-  if (!('serviceWorker' in navigator)) return null;
+  if (window.STUDIO_DEMO_API || !('serviceWorker' in navigator)) return null;
   try { return await navigator.serviceWorker.register('sw.js', { scope: './' }); } catch { return null; }
 }
 async function enablePush() {
+  if (window.STUDIO_DEMO_API) { toast('בגרסת הדוגמה אין התראות. באפליקציה האמיתית זה יעבוד מהאייקון במסך הבית.'); return; }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) {

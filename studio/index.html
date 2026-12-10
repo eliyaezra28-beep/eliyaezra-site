@@ -67,6 +67,16 @@
   <div class="sheet-body" id="sheetBody"></div>
 </section>
 
+<!-- חלון אישור / הזנה (במקום confirm ו־prompt של הדפדפן) -->
+<div class="dlg-bg" id="dlg" hidden>
+  <form class="dlg" id="dlgForm" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgText" class="muted"></p>
+    <div id="dlgFields" class="dlg-fields"></div>
+    <div class="dlg-act"><button type="button" class="btn sm" id="dlgCancel">ביטול</button><button type="submit" class="btn sm p" id="dlgOk">אישור</button></div>
+  </form>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="services.js?v=1"></script>
