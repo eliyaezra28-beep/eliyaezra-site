@@ -18,20 +18,28 @@
 <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png?v=c06b52ab">
 <link rel="preload" href="../assets/fonts/os-aran-w-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/site.css?v=9d06f7d1">
-<link rel="stylesheet" href="../assets/css/pages.css?v=bad9a4a7">
+<link rel="stylesheet" href="../assets/css/pages.css?v=ddc311e9">
 <script src="../assets/js/shabbat.js" data-page="shabbat" data-home="../"></script>
 <script src="../assets/js/shabbat-times.js"></script>
 </head>
 <body class="bare shab-light">
-<div class="shab-sky" aria-hidden="true"><i></i><i></i></div>
+<div class="shab-sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <canvas class="shab-dust" aria-hidden="true"></canvas>
-<div class="pv shab-wrap" hidden><span>תצוגה מקדימה של מסך השבת. האתר פתוח עכשיו.</span><a href="../">חזרה לאתר</a></div>
-<main class="bare-main" id="main">
+<div class="pv shab-wrap" hidden><span>תצוגה מקדימה<span class="pvx"> של מסך השבת. האתר פתוח עכשיו.</span></span><a href="../">חזרה לאתר</a></div>
+<main class="bare-main shab-main" id="main">
   <div class="shab" id="shabbat">
-    <span class="bsd">בס״ד</span>
-    <img class="lg" src="../assets/img/shabbat/logo-ink.png" alt="ELIYA EZRA STUDIO" width="410" height="115">
-    <h1>האתר שומר <span class="g">שבת.</span></h1>
+    <div class="shab-top">
+      <span class="bsd">בס״ד</span>
+      <img class="lg" src="../assets/img/shabbat/logo-ink.png" alt="ELIYA EZRA STUDIO" width="410" height="115">
+      <h1>האתר שומר <span class="g">שבת.</span></h1>
+    </div>
     <div class="grid">
+      <div class="times">
+        <h2>זמני השבת</h2>
+        <p class="lbl"></p>
+        <p class="dt"></p>
+        <table><thead><tr><th scope="col">עיר</th><th scope="col" id="tt-in">כניסת שבת</th><th scope="col" id="tt-out">צאת שבת</th></tr></thead><tbody></tbody></table>
+      </div>
       <figure class="amit">
         <div class="pic"><img src="../assets/img/shabbat/amit.webp" alt="עמית אסתר בוסקילה" width="833" height="1100"></div>
         <figcaption class="ded">
@@ -40,21 +48,21 @@
           <small>יהי זכרה ברוך</small>
         </figcaption>
       </figure>
-      <div class="times">
-        <h2>זמני השבת</h2>
-        <p class="lbl"></p>
-        <p class="dt"></p>
-        <table><thead><tr><th scope="col">עיר</th><th scope="col" id="tt-in">כניסת שבת</th><th scope="col" id="tt-out">צאת שבת</th></tr></thead><tbody></tbody></table>
+      <div class="end">
+        <div class="candles" aria-hidden="true"><span><img src="../assets/img/shabbat/candles.webp" alt="" width="360" height="358"><i></i><i></i></span></div>
+        <div class="byew">
+          <h2 class="bye">שבת שלום.</h2>
+          <p id="reopen"></p>
+        </div>
       </div>
     </div>
-    <div class="candles" aria-hidden="true"><span><img src="../assets/img/shabbat/candles.webp" alt="" width="360" height="358"><i></i><i></i></span></div>
-    <h2 class="bye">שבת שלום.</h2>
-    <p id="reopen"></p>
-    <p class="calc">לפי שעון ישראל · חישוב Hebcal<br>האתר נסגר בכניסה המוקדמת ונפתח ביציאה המאוחרת מבין הערים.</p>
-    <details class="acc"><summary>נגישות ויצירת קשר</summary><div class="ab"><p>ניתן להגדיל את התצוגה באמצעות הדפדפן ולנווט במקלדת. לבירור מידע בפורמט נגיש: אליה עזרא, <a href="tel:+972528790392" dir="ltr">052-8790392</a> או <a href="https://wa.me/972528790392" target="_blank" rel="noopener">הודעה בוואטסאפ</a>. המענה לאחר השבת.</p></div></details>
+    <div class="low">
+      <p class="calc">לפי שעון ישראל · חישוב Hebcal<span class="cx"> · האתר נסגר בכניסה המוקדמת ונפתח ביציאה המאוחרת מבין הערים.</span></p>
+      <details class="acc"><summary>נגישות ויצירת קשר</summary><div class="ab"><p>ניתן להגדיל את התצוגה באמצעות הדפדפן ולנווט במקלדת. לבירור מידע בפורמט נגיש: אליה עזרא, <a href="tel:+972528790392" dir="ltr">052-8790392</a> או <a href="https://wa.me/972528790392" target="_blank" rel="noopener">הודעה בוואטסאפ</a>. המענה לאחר השבת.</p></div></details>
+    </div>
   </div>
 </main>
 <footer class="bare-foot"><a href="../accessibility/">הצהרת הנגישות המלאה</a><a href="../privacy/">מדיניות פרטיות</a><a href="../terms/">תקנון ותנאי שימוש</a></footer>
-<script src="../assets/js/pages.js?v=d8942260" defer></script>
+<script src="../assets/js/pages.js?v=2c6b3f83" defer></script>
 </body>
 </html>

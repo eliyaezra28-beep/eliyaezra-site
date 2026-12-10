@@ -205,20 +205,33 @@
     });
   }
 
-  // Shabbat page: soft particles floating up through the air
+  // Shabbat page: particles floating up through the air: small bright specks and a few large soft ones
   const dust = $('.shab-dust');
   if (dust && dust.getContext) {
     const ctx = dust.getContext('2d');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const tints = ['246,160,190', '228,112,152', '255,200,140', '250,186,208'];
+    const tints = [[226, 84, 138], [238, 120, 166], [246, 156, 190], [255, 176, 110], [214, 120, 200]];
+    const sprites = tints.map(([r, g, b]) => {   // a soft round dot drawn once per colour, then stamped
+      const c = document.createElement('canvas'); c.width = c.height = 64;
+      const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(.22, `rgba(${r},${g},${b},.85)`);
+      gr.addColorStop(.5, `rgba(${r},${g},${b},.28)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
+    });
     let W = 0, H = 0, parts = [], raf = 0, last = 0;
-    const make = y => ({ x: Math.random() * W, y: y == null ? Math.random() * H : y, r: .7 + Math.random() * 2.2,
-      vy: -(5 + Math.random() * 11), sway: 6 + Math.random() * 16, ph: Math.random() * 6.28, sp: .2 + Math.random() * .45,
-      a: .22 + Math.random() * .42, tw: .4 + Math.random() * 1.2, c: tints[Math.random() * tints.length | 0] });
+    const make = (y, big) => {
+      big = big == null ? Math.random() < .14 : big;
+      return { big, x: Math.random() * W, y: y == null ? Math.random() * H : y,
+        r: big ? 9 + Math.random() * 16 : 2 + Math.random() * 4.5,
+        vy: -(big ? 6 + Math.random() * 9 : 12 + Math.random() * 26), sway: 8 + Math.random() * 26,
+        ph: Math.random() * 6.28, sp: .25 + Math.random() * .6,
+        a: big ? .12 + Math.random() * .16 : .45 + Math.random() * .5, tw: .5 + Math.random() * 1.6,
+        s: sprites[Math.random() * sprites.length | 0] };
+    };
     const size = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       W = innerWidth; H = innerHeight; dust.width = W * dpr; dust.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(64, Math.max(22, W * H / 17000)));
+      const n = Math.round(Math.min(190, Math.max(70, W * H / 7000)));
       while (parts.length < n) parts.push(make());
       parts.length = n;
     };
@@ -227,12 +240,12 @@
       ctx.clearRect(0, 0, W, H);
       for (const p of parts) {
         p.y += p.vy * dt; p.ph += p.sp * dt;
-        if (p.y < -12) Object.assign(p, make(H + 12));
-        const x = p.x + Math.sin(p.ph) * p.sway, a = p.a * (.6 + .4 * Math.sin(t / 1000 * p.tw + p.ph)), R = p.r * 3;
-        const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, R);
-        g.addColorStop(0, 'rgba(' + p.c + ',' + a + ')'); g.addColorStop(.35, 'rgba(' + p.c + ',' + a * .5 + ')'); g.addColorStop(1, 'rgba(' + p.c + ',0)');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, p.y, R, 0, 6.2832); ctx.fill();
+        if (p.y < -p.r * 3) Object.assign(p, make(H + p.r * 3, p.big));
+        const x = p.x + Math.sin(p.ph) * p.sway, R = p.r * 2.4;
+        ctx.globalAlpha = p.a * (.55 + .45 * Math.sin(t / 1000 * p.tw + p.ph));
+        ctx.drawImage(p.s, x - R, p.y - R, R * 2, R * 2);
       }
+      ctx.globalAlpha = 1;
       if (!calm.matches) raf = requestAnimationFrame(draw);
     };
     const start = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(draw); };
