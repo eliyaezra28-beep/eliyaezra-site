@@ -205,12 +205,12 @@
     });
   }
 
-  // Shabbat page: particles floating up through the air: small bright specks and a few large soft ones
+  // Shabbat page: a few faint specks floating up through the air (fewer and fainter on phones)
   const dust = $('.shab-dust');
   if (dust && dust.getContext) {
     const ctx = dust.getContext('2d');
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const tints = [[226, 84, 138], [238, 120, 166], [246, 156, 190], [255, 176, 110], [214, 120, 200]];
+    const tints = [[236, 140, 176], [244, 166, 196], [255, 196, 150], [226, 168, 212]];
     const sprites = tints.map(([r, g, b]) => {   // a soft round dot drawn once per colour, then stamped
       const c = document.createElement('canvas'); c.width = c.height = 64;
       const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -218,20 +218,21 @@
       gr.addColorStop(.5, `rgba(${r},${g},${b},.28)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
       x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c;
     });
-    let W = 0, H = 0, parts = [], raf = 0, last = 0;
+    let W = 0, H = 0, parts = [], raf = 0, last = 0, phone = innerWidth < 641;
     const make = (y, big) => {
-      big = big == null ? Math.random() < .14 : big;
+      big = big == null ? Math.random() < .06 : big;
       return { big, x: Math.random() * W, y: y == null ? Math.random() * H : y,
-        r: big ? 9 + Math.random() * 16 : 2 + Math.random() * 4.5,
-        vy: -(big ? 6 + Math.random() * 9 : 12 + Math.random() * 26), sway: 8 + Math.random() * 26,
+        r: big ? 7 + Math.random() * 10 : phone ? 1 + Math.random() * 1.8 : 1.2 + Math.random() * 2.4,
+        vy: -(big ? 3 + Math.random() * 5 : 6 + Math.random() * 12), sway: 6 + Math.random() * 16,
         ph: Math.random() * 6.28, sp: .25 + Math.random() * .6,
-        a: big ? .12 + Math.random() * .16 : .45 + Math.random() * .5, tw: .5 + Math.random() * 1.6,
+        a: big ? .04 + Math.random() * .05 : phone ? .15 + Math.random() * .25 : .2 + Math.random() * .3, tw: .4 + Math.random() * 1.1,
         s: sprites[Math.random() * sprites.length | 0] };
     };
     const size = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       W = innerWidth; H = innerHeight; dust.width = W * dpr; dust.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(Math.min(190, Math.max(70, W * H / 7000)));
+      phone = W < 641;
+      const n = Math.round(phone ? Math.min(24, Math.max(12, W * H / 16000)) : Math.min(70, Math.max(20, W * H / 26000)));
       while (parts.length < n) parts.push(make());
       parts.length = n;
     };
