@@ -1,6 +1,6 @@
 // Service Worker של אפליקציית הניהול: התראות Push ועבודה בסיסית בלי רשת.
 const SHELL = 'studio-shell-v2';
-const FILES = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'services.js?v=2', 'manifest.webmanifest', '../assets/img/logo-white.png', '../assets/img/icon-192.png'];
+const FILES = ['./', 'index.html', 'app.css?v=2', 'app.js?v=2', 'services.js?v=2', 'manifest.webmanifest', '../assets/img/logo-white.png', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
@@ -37,7 +37,7 @@ self.addEventListener('push', (e) => {
     } catch {}
     await self.registration.showNotification(msg.title, {
       body: msg.body,
-      icon: '/assets/img/icon-192.png',
+      icon: '/studio/icon-192.png',
       badge: '/assets/img/icon-192.png',
       tag: 'studio-daily',
       renotify: true,
