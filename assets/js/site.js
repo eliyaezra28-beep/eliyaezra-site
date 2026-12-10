@@ -74,7 +74,7 @@
     grid.after(bar);
     let pages = 0;
     const apply = fresh => {
-      const max = (wide.matches ? 12 : 10) + pages * (wide.matches ? 24 : 20);
+      const max = (wide.matches ? (+grid.dataset.more || 12) : 10) + pages * (wide.matches ? 24 : 20);   // data-more="20" sets the first count on wide screens
       const list = Array.from(grid.children).filter(el => !el.classList.contains('gone'));
       list.forEach((el, i) => {
         const was = el.classList.contains('over');
