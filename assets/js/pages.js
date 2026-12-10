@@ -47,35 +47,6 @@
     document.addEventListener('click', e => { if (!pan.hidden && !panel.contains(e.target)) open(false); });
   }
 
-  // price list: a row of services, and ?service= or #price-... from links
-  const plist = $('#plist');
-  if (plist) {
-    const chips = $$('.pfil .chipb'), cats = $$('.pcat', plist);
-    const pick = (v, scroll) => {
-      chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.c === v)));
-      cats.forEach(c => { c.hidden = v !== 'all' && c.id !== v; });
-      if (window.__lenis) window.__lenis.resize();
-      if (scroll) smooth($('.pfil'));
-    };
-    chips.forEach(c => c.addEventListener('click', () => {
-      pick(c.dataset.c, false);
-      history.replaceState(null, '', c.dataset.c === 'all' ? location.pathname : location.pathname + '?service=' + c.dataset.c);
-    }));
-    const want = params.get('service');
-    if (want && cats.some(c => c.id === want)) pick(want, false);
-    const openRow = () => {
-      const row = location.hash && $(location.hash);
-      if (row && row.matches('details.prow')) {
-        const cat = row.closest('.pcat');
-        if (cat.hidden) pick('all', false);
-        row.open = true;
-        setTimeout(() => smooth(row), 60);
-      }
-    };
-    openRow();
-    addEventListener('hashchange', openRow);
-  }
-
   // short videos: a play button over the picture; the player's own controls show once the video plays, and one plays at a time
   const vids = $$('.vids video');
   vids.forEach(v => {
@@ -94,7 +65,7 @@
     v.addEventListener('play', () => vids.forEach(o => { if (o !== v && !o.paused) o.pause(); }));
   });
 
-  // price list v2: one field at a time, and a card opens a window with what is included and the way to order
+  // price list: one field at a time, and a card opens a window with what is included and the way to order
   const ptabs = $('#ptabs');
   if (ptabs) {
     const tabs = $$('[role=tab]', ptabs), pans = $$('.pcat2'), dlg = $('.pdlg');
