@@ -205,6 +205,42 @@
     });
   }
 
+  // Shabbat page: soft particles floating up through the air
+  const dust = $('.shab-dust');
+  if (dust && dust.getContext) {
+    const ctx = dust.getContext('2d');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const tints = ['246,160,190', '228,112,152', '255,200,140', '250,186,208'];
+    let W = 0, H = 0, parts = [], raf = 0, last = 0;
+    const make = y => ({ x: Math.random() * W, y: y == null ? Math.random() * H : y, r: .7 + Math.random() * 2.2,
+      vy: -(5 + Math.random() * 11), sway: 6 + Math.random() * 16, ph: Math.random() * 6.28, sp: .2 + Math.random() * .45,
+      a: .22 + Math.random() * .42, tw: .4 + Math.random() * 1.2, c: tints[Math.random() * tints.length | 0] });
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = innerWidth; H = innerHeight; dust.width = W * dpr; dust.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(64, Math.max(22, W * H / 17000)));
+      while (parts.length < n) parts.push(make());
+      parts.length = n;
+    };
+    const draw = t => {
+      const dt = last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
+      ctx.clearRect(0, 0, W, H);
+      for (const p of parts) {
+        p.y += p.vy * dt; p.ph += p.sp * dt;
+        if (p.y < -12) Object.assign(p, make(H + 12));
+        const x = p.x + Math.sin(p.ph) * p.sway, a = p.a * (.6 + .4 * Math.sin(t / 1000 * p.tw + p.ph)), R = p.r * 3;
+        const g = ctx.createRadialGradient(x, p.y, 0, x, p.y, R);
+        g.addColorStop(0, 'rgba(' + p.c + ',' + a + ')'); g.addColorStop(.35, 'rgba(' + p.c + ',' + a * .5 + ')'); g.addColorStop(1, 'rgba(' + p.c + ',0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, p.y, R, 0, 6.2832); ctx.fill();
+      }
+      if (!calm.matches) raf = requestAnimationFrame(draw);
+    };
+    const start = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(draw); };
+    size(); start();
+    addEventListener('resize', () => { size(); if (calm.matches) start(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else start(); });
+  }
+
   // Shabbat page: the times of this Shabbat or holiday, or of the next one
   const sh = $('#shabbat');
   if (sh && window.SHABBAT_TIMES) {
