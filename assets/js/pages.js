@@ -76,6 +76,66 @@
     addEventListener('hashchange', openRow);
   }
 
+  // price list v2: one field at a time, and a card opens a window with what is included and the way to order
+  const ptabs = $('#ptabs');
+  if (ptabs) {
+    const tabs = $$('[role=tab]', ptabs), pans = $$('.pcat2'), dlg = $('.pdlg');
+    const show = (key, focus) => {
+      tabs.forEach(t => {
+        const on = t.id === 'pt-' + key;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (!on) return;
+        if (focus) t.focus({ preventScroll: true });
+        if (ptabs.scrollWidth > ptabs.clientWidth) {   // phones: bring the chosen field to the middle of its row
+          const r = t.getBoundingClientRect(), pr = ptabs.getBoundingClientRect();
+          ptabs.scrollBy({ left: (r.left + r.width / 2) - (pr.left + pr.width / 2), behavior: 'smooth' });
+        }
+      });
+      pans.forEach(p => { p.hidden = p.dataset.c !== key; });
+      if (window.__lenis) window.__lenis.resize();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => { show(t.id.slice(3)); history.replaceState(null, '', location.pathname + '?service=' + t.id.slice(3)); });
+      t.addEventListener('keydown', e => {
+        const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;   // right to left: the next field is on the left
+        if (!d) return;
+        e.preventDefault();
+        const n = tabs[(i + d + tabs.length) % tabs.length];
+        show(n.id.slice(3), true);
+      });
+    });
+    let last = null;
+    const openCard = card => {
+      const txt = $('p', card).textContent;
+      $('.pde', dlg).textContent = $('#pt-' + card.closest('.pcat2').dataset.c).textContent;
+      $('#pdlg-h', dlg).textContent = $('h3', card).textContent;
+      const a = $('.amt', dlg), ca = $('.amt', card);
+      a.innerHTML = ca.innerHTML;
+      a.className = ca.className;
+      $('.pdl', dlg).textContent = txt;
+      $('.pdl', dlg).hidden = !txt;
+      $('.pdm', dlg).innerHTML = $('.pdet', card).innerHTML;
+      last = card;
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      dlg.scrollTop = 0;
+      if (window.__lenis) window.__lenis.stop();
+      history.replaceState(null, '', location.pathname + location.search + '#' + card.id);
+    };
+    dlg.addEventListener('close', () => {
+      if (window.__lenis) window.__lenis.start();
+      history.replaceState(null, '', location.pathname + location.search);
+      if (last) $('.pgo', last).focus({ preventScroll: true });
+    });
+    $('.pdx', dlg).addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // a click outside the window
+    $$('.pc2').forEach(c => $('.pgo', c).addEventListener('click', () => openCard(c)));
+    const want = params.get('service');
+    if (want && pans.some(p => p.dataset.c === want)) show(want);
+    const card = location.hash && document.getElementById(location.hash.slice(1));
+    if (card && card.matches('.pc2')) { show(card.closest('.pcat2').dataset.c); openCard(card); }
+  }
+
   // order: category, package, then the details go out as a WhatsApp message
   const ord = $('#order');
   if (ord) {
