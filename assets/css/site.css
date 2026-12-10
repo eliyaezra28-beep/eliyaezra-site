@@ -298,7 +298,10 @@ footer{padding-block:64px 32px;background:rgba(0,0,0,.35)}
 .grid4 .play{width:48px;height:48px;margin:-24px 0 0 -24px;opacity:0}
 .grid4 .clip:hover .play,.grid4 .clip:focus-visible .play{opacity:1}
 .count{color:var(--dim);font-size:15px;margin:0 0 18px}
-.gone{display:none!important}
+.gone,.over{display:none!important}
+.morebar{display:flex;justify-content:center;margin-top:26px}
+.morebar[hidden]{display:none}
+.morebar .left{color:var(--mut);font-weight:400}
 .clips[data-set]:not([hidden]){animation:setin .8s var(--ease)}
 @keyframes setin{from{opacity:0;transform:translateY(14px)}}
 .clips.one{grid-template-columns:minmax(0,1fr);max-width:880px}
@@ -397,12 +400,10 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 #lb .x{position:fixed;top:16px;inset-inline-start:16px}
 @media (max-width:1100px){.wgrid,.albums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
-  .wtabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * max(20px,4vw));padding:2px max(20px,4vw) 6px;scrollbar-width:none}
-  .wtabs::-webkit-scrollbar{display:none}
-  .wtabs button{flex:0 0 auto;min-height:42px;padding:0 16px;font-size:15px}
-  .work .filters{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * max(20px,4vw));padding:2px max(20px,4vw) 4px;scrollbar-width:none}
-  .work .filters::-webkit-scrollbar{display:none}
-  .work .filters>*{flex:0 0 auto}
+  .wtabs{gap:8px}
+  .wtabs button{flex:1 1 auto;min-height:42px;padding:0 11px;font-size:14px}
+  .work .filters{gap:8px}
+  .morebar{margin-top:20px}
   .chipb{flex:none}
   .wgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .wgrid .clip{grid-column:1/-1}

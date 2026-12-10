@@ -61,6 +61,37 @@
     if (want && tabs.includes(want)) select(want, false);
   });
 
+  // long lists show their first works, and a button under them shows more. On phones that is 10, then 20 at a time;
+  // on wider screens 12, then 24, so the last row of the grid stays full.
+  const wide = matchMedia('(min-width: 641px)');
+  $$('[data-more]').forEach(grid => {
+    const bar = document.createElement('div');
+    bar.className = 'morebar';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn o';
+    bar.appendChild(btn);
+    grid.after(bar);
+    let pages = 0;
+    const apply = fresh => {
+      const max = (wide.matches ? 12 : 10) + pages * (wide.matches ? 24 : 20);
+      const list = Array.from(grid.children).filter(el => !el.classList.contains('gone'));
+      list.forEach((el, i) => {
+        const was = el.classList.contains('over');
+        el.classList.toggle('over', i >= max);
+        if (was && i < max && fresh) { el.classList.add('in'); el.classList.remove('fin'); void el.offsetWidth; el.classList.add('fin'); }
+      });
+      const left = Math.max(0, list.length - max);
+      bar.hidden = left === 0;
+      btn.innerHTML = 'הצג עוד <span class="left">· נשארו ' + left + '</span>';
+      if (lenis) lenis.resize();
+    };
+    btn.addEventListener('click', () => { pages++; apply(true); });
+    grid.__reset = () => { pages = 0; apply(false); };   // a new filter starts again from the first works
+    if (wide.addEventListener) wide.addEventListener('change', () => apply(false)); else wide.addListener(() => apply(false));
+    apply(false);
+  });
+
   // sub filters (lyric styles, photo albums): a chip shows the items that carry its value
   $$('.filters').forEach(group => {
     const panel = group.closest('[role=tabpanel]') || group.parentElement;
@@ -76,6 +107,7 @@
         if (show) { el.classList.add('in'); el.classList.remove('fin'); void el.offsetWidth; el.classList.add('fin'); }
       });
       if (desc) desc.textContent = c.dataset.desc || '';
+      $$('[data-more]', panel).forEach(g => g.__reset && g.__reset());
       if (lenis) lenis.resize();
     }));
   });
