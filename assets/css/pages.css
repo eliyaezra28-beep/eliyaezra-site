@@ -73,6 +73,14 @@ details.acc>summary:focus-visible{outline:2px solid var(--am);outline-offset:-2p
 .vids video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
 .vids.tall video{aspect-ratio:9/16}
 .vids figcaption{padding:12px 14px;font-size:15px;color:var(--mut)}
+.vids.reels{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.vids.reels figure{border-radius:20px}
+.vwrap{position:relative}
+.vgo{position:absolute;inset:0;border:0;padding:0;background:linear-gradient(180deg,transparent 60%,rgba(8,5,4,.5));cursor:pointer}
+.vgo:hover .play{transform:scale(1.08)}
+.vgo:focus-visible{outline:2px solid var(--am);outline-offset:-4px}
+@media (max-width:960px){.vids.reels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.vids.reels{gap:12px}.vids.reels figcaption{padding:10px 12px;font-size:14px}}
 .clipgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .sites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .site-card{display:flex;flex-direction:column;border-radius:22px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));padding:10px;transition:transform .6s var(--ease),border-color .4s}

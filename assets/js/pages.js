@@ -76,6 +76,24 @@
     addEventListener('hashchange', openRow);
   }
 
+  // short videos: a play button over the picture; the player's own controls show once the video plays, and one plays at a time
+  const vids = $$('.vids video');
+  vids.forEach(v => {
+    const w = document.createElement('div');
+    w.className = 'vwrap';
+    v.before(w);
+    w.appendChild(v);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vgo';
+    b.setAttribute('aria-label', 'לצפייה: ' + (v.getAttribute('aria-label') || 'סרטון'));
+    b.innerHTML = '<span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>';
+    w.appendChild(b);
+    v.controls = false;
+    b.addEventListener('click', () => { v.controls = true; b.remove(); v.play().catch(() => {}); });
+    v.addEventListener('play', () => vids.forEach(o => { if (o !== v && !o.paused) o.pause(); }));
+  });
+
   // price list v2: one field at a time, and a card opens a window with what is included and the way to order
   const ptabs = $('#ptabs');
   if (ptabs) {
