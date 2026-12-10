@@ -1,0 +1,16 @@
+{
+  "name": "סטודיו · ניהול הכנסות",
+  "short_name": "סטודיו",
+  "description": "ניהול לקוחות, עבודות ותשלומים של אליה עזרא סטודיו",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/studio/",
+  "scope": "/studio/",
+  "display": "standalone",
+  "background_color": "#0a0706",
+  "theme_color": "#0a0706",
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
