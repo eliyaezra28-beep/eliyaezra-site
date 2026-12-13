@@ -202,75 +202,25 @@
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   }
 
-  // forms: the details go straight to the studio (studio-api), which stores them and tells Eliya
-  // (WhatsApp through CallMeBot, or a notification in the studio app). The visitor never leaves the page.
-  const LEAD_API = 'https://studio-api.eliyaezra28.workers.dev/api/lead';
-  window.eeLead = async (data) => {
-    const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 15000);
-    try {
-      const r = await fetch(LEAD_API, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ ...data, page: location.pathname, t: Math.round(performance.now()) }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.ok) throw new Error(j.error || 'http ' + r.status);
-    } finally { clearTimeout(stop); }
-  };
-  window.eeLeadForm = (form, o) => {
-    const err = o.err, btn = o.btn, label = btn.textContent;
-    form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); });
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      if (btn.disabled) return;
-      err.textContent = '';
-      const r = o.check();
-      if (r.miss.length) {
-        r.miss.forEach(f => f.setAttribute('aria-invalid', ''));
-        err.textContent = r.why;
-        r.miss[0].focus();
-        return;
-      }
-      btn.disabled = true;
-      btn.textContent = 'שולח...';
-      try {
-        await window.eeLead(r.data);
-        const who = $('.who', form);
-        if (who) who.textContent = r.data.name ? ' ' + r.data.name.split(/\s+/)[0] : '';
-        form.classList.add('done');
-        const ok = $('.sent', form);
-        ok.focus({ preventScroll: true });
-        const ln = window.__lenis;
-        if (ln) ln.resize();
-        if (ok.getBoundingClientRect().top < 90) {
-          if (ln) ln.scrollTo(ok, { offset: -140 }); else ok.scrollIntoView({ block: 'center', behavior: 'smooth' });
-        }
-      } catch (x) {
-        err.innerHTML = 'השליחה לא עברה כרגע. נסו שוב בעוד רגע, או התקשרו: <a href="tel:+972528790392" dir="ltr">052-8790392</a>';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = label;
-      }
-    });
-  };
-
-  const form = $('#lead');
-  if (form) {
-    const f = id => $('#' + id, form);
-    window.eeLeadForm(form, {
-      err: f('lead-err'), btn: f('send'),
-      check: () => {
-        const name = f('f-name').value.trim(), phone = f('f-phone').value.trim();
-        const service = f('f-service').value, msg = f('f-msg').value.trim();
-        const miss = [];
-        if (!name) miss.push(f('f-name'));
-        if (phone.replace(/\D/g, '').length < 9) miss.push(f('f-phone'));
-        return {
-          miss,
-          why: !name && miss.length > 1 ? 'כדי שאוכל לחזור אליכם, מלאו שם ומספר טלפון.' : !name ? 'חסר שם.' : 'חסר מספר טלפון שלם לחזרה.',
-          data: { name, phone, service, msg, hp: f('f-web').value },
-        };
-      },
-    });
+  // contact form: builds a ready WhatsApp message, nothing is stored
+  const form = $('#lead'), send = $('#send');
+  if (form && send) {
+    const base = 'https://wa.me/972528790392?text=';
+    const update = () => {
+      const name = $('#f-name').value.trim();
+      const service = $('#f-service').value;
+      const msg = $('#f-msg').value.trim();
+      let text = 'היי אליה, הגעתי מהאתר.';
+      if (name) text += ' קוראים לי ' + name + '.';
+      if (service) text += ' אשמח לשמוע על ' + service + '.';
+      if (msg) text += '\n' + msg;
+      if (!name && !service && !msg) text = 'היי אליה, הגעתי מהאתר ואשמח לשמוע פרטים';
+      send.href = base + encodeURIComponent(text);
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', e => { e.preventDefault(); update(); send.click(); });
+    update();
   }
 
   const yr = $('#yr');
