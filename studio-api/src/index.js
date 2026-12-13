@@ -1,6 +1,7 @@
 // studio-api: שרת אפליקציית ההכנסות של אליה עזרא סטודיו
 // Cloudflare Worker + D1. בלי ספריות חיצוניות.
-// אחסון: טבלת kv (נתונים, אנשי קשר, הגדרות אבטחה, מפתחות VAPID) וטבלת subs (מנויי Push).
+// אחסון: טבלת kv (נתונים, אנשי קשר, הגדרות אבטחה, מפתחות VAPID), טבלת subs (מנויי Push) וטבלת leads (פניות מהאתר).
+// פניות מהאתר: POST /api/lead נשמר ב־leads ונשלח לוואטסאפ של אליה דרך CallMeBot (סוד CALLMEBOT_KEY).
 // Push נשלח בלי תוכן (בלי הצפנת payload); ה־Service Worker מושך את הטקסט מ־/api/feed.
 
 const ALLOWED_ORIGINS = [
@@ -35,7 +36,7 @@ function cors(req) {
   const ok = ALLOWED_ORIGINS.includes(origin);
   return {
     'Access-Control-Allow-Origin': ok ? origin : ALLOWED_ORIGINS[0],
-    'Access-Control-Allow-Methods': 'GET,POST,PUT,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,Authorization',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
@@ -53,6 +54,8 @@ async function ensureSchema(env) {
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS leads (id TEXT PRIMARY KEY, created INTEGER NOT NULL, name TEXT, phone TEXT, service TEXT, msg TEXT, page TEXT, ip TEXT, wa TEXT)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS leads_created ON leads (created)'),
   ]);
   schemaReady = true;
 }
@@ -207,9 +210,88 @@ async function runDigest(env, force = false) {
   return pushAll(env);
 }
 
+// ---------- פניות מהאתר ----------
+const LEAD_KEEP_DAYS = 365;     // פניות ישנות נמחקות לבד
+const LEAD_PER_HOUR = 5;        // מאותו מכשיר
+const LEAD_PER_DAY = 60;        // בסך הכול, הגנה מהצפה
+const clip = (v, n) => String(v ?? '').replace(/\r/g, '').trim().slice(0, n);
+async function ipTag(req) {
+  const ip = req.headers.get('CF-Connecting-IP') || '';
+  const h = await crypto.subtle.digest('SHA-256', enc.encode('lead:' + ip));
+  return b64u(h).slice(0, 22); // נשמר רק טביעה, לא הכתובת עצמה
+}
+function intlPhone(digits) {
+  if (digits.startsWith('972')) return digits;
+  if (digits.startsWith('0')) return '972' + digits.slice(1);
+  return digits;
+}
+function leadText(l) {
+  const lines = ['*פנייה חדשה מהאתר*', 'שם: ' + l.name, 'טלפון: ' + l.phone];
+  if (l.service) lines.push('שירות: ' + l.service);
+  if (l.msg) lines.push('', l.msg.length > 700 ? l.msg.slice(0, 700) + '…' : l.msg);
+  lines.push('', 'לחזרה בוואטסאפ: https://wa.me/' + intlPhone(l.phone.replace(/\D/g, '')));
+  if (l.page && l.page !== '/') lines.push('מהעמוד: ' + l.page);
+  return lines.join('\n');
+}
+async function sendWhatsApp(env, text) {
+  const phone = env.CALLMEBOT_PHONE || '+972528790392';
+  const u = 'https://api.callmebot.com/whatsapp.php?phone=' + encodeURIComponent(phone) + '&text=' + encodeURIComponent(text) + '&apikey=' + encodeURIComponent(env.CALLMEBOT_KEY);
+  try {
+    const r = await fetch(u, { signal: AbortSignal.timeout(15000) });
+    const body = (await r.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const ok = r.ok && (/queued|sent/i.test(body) || !/error|invalid|not\s+active|wrong/i.test(body));
+    return (ok ? 'ok ' : 'fail ') + r.status + ' ' + body.slice(0, 120);
+  } catch (e) {
+    return 'fail ' + String(e && e.message || e).slice(0, 120);
+  }
+}
+async function deliverLead(env, l) {
+  const wa = await sendWhatsApp(env, leadText(l));
+  await env.DB.prepare('UPDATE leads SET wa = ? WHERE id = ?').bind(wa, l.id).run();
+  if (!wa.startsWith('ok')) {
+    // הוואטסאפ לא עבר: התראה לאפליקציה במקום, כדי שהפנייה לא תלך לאיבוד
+    await kvSet(env, 'feed', { title: 'פנייה חדשה מהאתר', body: `${l.name} · ${l.phone}${l.service ? ' · ' + l.service : ''}`, url: '/studio/', at: Date.now() });
+    await pushAll(env);
+  }
+  return wa;
+}
+async function takeLead(req, env, ctx) {
+  if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return json(req, { error: 'origin' }, 403);
+  if (!env.CALLMEBOT_KEY) return json(req, { error: 'not_ready' }, 503);
+  const raw = await req.text();
+  if (raw.length > 8000) return json(req, { error: 'too_big' }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch { return json(req, { error: 'bad_json' }, 400); }
+  if (!b || typeof b !== 'object') return json(req, { error: 'bad_json' }, 400);
+  // שדה נסתר מלא או שליחה מהירה מדי: לא אדם. עונים "התקבל" ולא שומרים.
+  if (clip(b.hp, 200) || !(Number(b.t) >= 2500)) return json(req, { ok: true });
+  const l = {
+    id: randHex(12),
+    name: clip(b.name, 80),
+    phone: clip(b.phone, 24),
+    service: clip(b.service, 60),
+    msg: clip(b.msg, 1500),
+    page: clip(b.page, 100),
+  };
+  const digits = l.phone.replace(/\D/g, '');
+  if (!l.name) return json(req, { error: 'name' }, 400);
+  if (digits.length < 9 || digits.length > 15) return json(req, { error: 'phone' }, 400);
+  const ip = await ipTag(req);
+  const now = Date.now();
+  const mine = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE ip = ? AND created > ?').bind(ip, now - 3600e3).first();
+  if ((mine?.n || 0) >= LEAD_PER_HOUR) return json(req, { error: 'too_many' }, 429);
+  const all = await env.DB.prepare('SELECT COUNT(*) AS n FROM leads WHERE created > ?').bind(now - 864e5).first();
+  if ((all?.n || 0) >= LEAD_PER_DAY) return json(req, { error: 'busy' }, 429);
+  await env.DB.prepare('INSERT INTO leads (id, created, name, phone, service, msg, page, ip, wa) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+    .bind(l.id, now, l.name, l.phone, l.service, l.msg, l.page, ip, 'pending').run();
+  const job = deliverLead(env, l);
+  if (ctx && ctx.waitUntil) ctx.waitUntil(job); else await job;
+  return json(req, { ok: true });
+}
+
 // ---------- ניתוב ----------
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, '');
@@ -256,6 +338,11 @@ export default {
       }
 
       if (path === '/api/vapid') return json(req, { key: (await vapidKeys(env)).pub });
+
+      // פנייה מהטפסים באתר (בלי טוקן; בודק מקור, שדה נסתר וקצב)
+      if (path === '/api/lead' && req.method === 'POST') return takeLead(req, env, ctx);
+      // האתר שואל אם השליחה הישירה מוכנה; אם לא, הטפסים פותחים וואטסאפ כמו קודם
+      if (path === '/api/lead' && req.method === 'GET') return json(req, { ready: !!env.CALLMEBOT_KEY });
 
       // מכאן והלאה רק עם טוקן
       if (!(await checkToken(env, req))) return json(req, { error: 'unauthorized' }, 401);
@@ -314,6 +401,15 @@ export default {
         return json(req, { token: await makeToken(env, epoch) });
       }
 
+      if (path === '/api/leads' && req.method === 'GET') {
+        const { results } = await env.DB.prepare('SELECT id, created, name, phone, service, msg, page, wa FROM leads ORDER BY created DESC LIMIT 200').all();
+        return json(req, { leads: results || [] });
+      }
+      if (path === '/api/lead' && req.method === 'DELETE') {
+        await env.DB.prepare('DELETE FROM leads WHERE id = ?').bind(url.searchParams.get('id') || '').run();
+        return json(req, { ok: true });
+      }
+
       if (path === '/api/push/subscribe' && req.method === 'POST') {
         const { subscription } = await req.json();
         if (!subscription?.endpoint || !/^https:\/\//.test(subscription.endpoint)) return json(req, { error: 'bad_sub' }, 400);
@@ -338,6 +434,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     await ensureSchema(env);
+    await env.DB.prepare('DELETE FROM leads WHERE created < ?').bind(Date.now() - LEAD_KEEP_DAYS * 864e5).run();
     // ה־cron רץ פעמיים (06:00 ו־07:00 UTC) כדי לפגוש 09:00 בשעון ישראל גם בחורף וגם בקיץ
     const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false }).format(new Date()));
     if (hour !== 9) return;

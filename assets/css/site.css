@@ -261,6 +261,21 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .form select option{background:#160f0b}
 .form input:focus,.form select:focus,.form textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px rgba(242,105,6,.25)}
 .form small{color:var(--dim);font-size:13.5px;line-height:1.45}
+.form small a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.form .hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+.form .err{color:#ff9b7a;font-size:14.5px;line-height:1.45;margin:0}
+.form .err:empty{display:none}
+.form [aria-invalid]{border-color:rgba(255,155,122,.75)}
+.form button.btn[disabled]{opacity:.6;cursor:progress}
+.form .lead-wa[hidden]{display:none}
+.form .sent{display:none}
+.form.done>:not(.sent){display:none!important}
+.form.done .sent{display:grid;gap:10px;padding:clamp(6px,2vw,18px) 0;outline:none;animation:sentin .6s var(--ease) both}
+.form .sent h3{margin:0;font-size:clamp(26px,3.2vw,34px);line-height:1.15}
+.form .sent p{margin:0;color:var(--mut);font-size:17px;line-height:1.55}
+.form .sent .small{font-size:15px}
+.form .sent a{color:var(--am);text-decoration:underline;text-underline-offset:3px}
+@keyframes sentin{from{opacity:0;transform:translateY(10px)}}
 
 /* waves that rise above the footer as the page ends: a canvas drawn by site.js (the svg is the no-script picture) */
 .waves{position:relative;height:clamp(280px,36vw,520px);overflow:hidden;pointer-events:none}

@@ -4,7 +4,6 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const root = document.documentElement;
   const params = new URLSearchParams(location.search);
-  const WA = 'https://wa.me/972528790392';
   const smooth = el => {
     if (!el) return;
     const y = el.getBoundingClientRect().top + scrollY - 96;
@@ -168,10 +167,8 @@
     const pre = firstPk && cards.find(c => c.dataset.p === firstPk);
     if (pre) { showCat(pre.dataset.c, false); choose(pre, false); setTimeout(() => smooth(det), 300); }
 
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      err.textContent = '';
-      if ($('#o-web', form).value) return;   // a filled hidden field: not a person
+    // sending: site.js (eeLeadForm) posts it to the studio, or offers WhatsApp if that fails
+    if (window.eeLeadForm) window.eeLeadForm(form, { err, btn: $('#o-send', form), wa: $('#o-wa', form), check: () => {
       const miss = [];
       $$('[required]', form).forEach(f => {
         const box = f.closest('.ofld');
@@ -182,12 +179,9 @@
       });
       const phone = $('#o-phone', form);
       if (phone.value.trim() && phone.value.replace(/\D/g, '').length < 9) { miss.push(phone); phone.setAttribute('aria-invalid', ''); }
-      if (miss.length) {
-        err.textContent = miss.includes($('#o-consent', form)) && miss.length === 1 ? 'כדי לשלוח, סמנו שקראתם את פרטי החבילה.' : 'חסרים כמה פרטים. השדות המסומנים נדרשים לשליחה.';
-        miss[0].focus();
-        return;
-      }
-      const lines = ['היי אליה, אשמח להזמין דרך האתר.', '', 'שירות: ' + $('.ocats [aria-pressed=true]', ord).textContent.trim()];
+      const why = miss.includes($('#o-consent', form)) && miss.length === 1 ? 'כדי לשלוח, סמנו שקראתם את פרטי החבילה.' : 'חסרים כמה פרטים. השדות המסומנים נדרשים לשליחה.';
+      const cat = $('.ocats [aria-pressed=true]', ord).textContent.trim();
+      const lines = [];
       if (pk) lines.push('חבילה: ' + $('b', pk).textContent.trim() + ' · ' + $('.pr', pk).textContent.trim());
       $$('.ofld:not([hidden])', form).forEach(box => {
         const m = box.dataset.m;
@@ -202,9 +196,10 @@
         if (f.type === 'date') { const [y, mo, d] = v.split('-'); v = d + '.' + mo + '.' + y; }
         lines.push(m + ': ' + v);
       });
-      lines.push('', 'שם: ' + $('#o-fname', form).value.trim(), 'טלפון: ' + phone.value.trim());
-      window.open(WA + '?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
-    });
+      const name = $('#o-fname', form).value.trim();
+      const wa = ['היי אליה, אשמח להזמין דרך האתר.', '', 'שירות: ' + cat, ...lines, '', 'שם: ' + name, 'טלפון: ' + phone.value.trim()];
+      return { miss, why, data: { name, phone: phone.value.trim(), service: cat, msg: lines.join('\n'), hp: $('#o-web', form).value }, wa: wa.join('\n') };
+    } });
     $$('input,select,textarea', form).forEach(f => f.addEventListener('input', () => f.removeAttribute('aria-invalid')));
   }
 
