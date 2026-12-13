@@ -125,7 +125,10 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .artists{padding-block:40px 44px;border-block:1px solid var(--line2);background:rgba(0,0,0,.28);overflow:hidden}
 .artists .eye{justify-content:center;margin-bottom:22px}
 .mqw{direction:ltr;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.mq{display:flex;width:max-content;gap:6px;will-change:transform}
+.mq{display:flex;width:max-content;gap:6px;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* on iPhone a fading mask over a strip that moves while the page scrolls made Safari skip painting it, so the names and
+   logos blinked; on touch screens the strips run edge to edge, so they need no mask */
+@media (hover:none){.mqw{-webkit-mask-image:none;mask-image:none}}
 .no-js .mq,.mq.css{animation:mq 70s linear infinite}
 .mq span{direction:rtl;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#e9dfd7;font-weight:500;font-size:16px}
 @keyframes mq{from{transform:translateX(-50%)}to{transform:translateX(0)}}

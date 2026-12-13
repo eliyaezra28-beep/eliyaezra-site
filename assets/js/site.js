@@ -428,11 +428,12 @@
 
   // the marquee drifts on its own and speeds up with the scroll
   const mq = $('.mq');
-  let mqx = 0, mqHalf = 0;
+  let mqx = 0, mqHalf = 0, mqOn = true;   // moved only while on screen
   if (mq && !calm) {
     mq.classList.remove('css');
     const measure = () => { mqHalf = mq.scrollWidth / 2; };
     measure(); addEventListener('resize', measure);
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { mqOn = es[0].isIntersecting; }).observe(mq);
   }
 
   // waves above the footer: three soft hills of thin orange lines (the same picture as the svg),
@@ -533,7 +534,7 @@
         const c = r.top + r.height / 2 - vh / 2;
         el.style.translate = '0 ' + (c * parseFloat(el.dataset.speed)).toFixed(1) + 'px';
       }
-      if (mq && mqHalf) {
+      if (mq && mqHalf && mqOn) {
         mqx += (28 + Math.min(Math.abs(vel) * 9, 260)) * dt;
         if (mqx >= mqHalf) mqx -= mqHalf;
         mq.style.transform = 'translate3d(' + (mqx - mqHalf).toFixed(1) + 'px,0,0)';
