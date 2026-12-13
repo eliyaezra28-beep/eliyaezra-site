@@ -223,6 +223,31 @@
     update();
   }
 
+  // "בואו נדבר": bring the whole contact card into view just under the header (centred when there is room)
+  const card = $('#contact .contact');
+  if (card) {
+    const fit = smoothIt => {
+      card.classList.add('in');
+      let y = 0;
+      for (let el = card; el; el = el.offsetParent) y += el.offsetTop;
+      const hd = $('header'), top = hd ? hd.getBoundingClientRect().bottom : 0;
+      const spare = Math.max(8, Math.min(60, (innerHeight - top - card.offsetHeight) / 2));
+      const to = Math.max(0, y - top - spare);
+      if (lenis && smoothIt) lenis.scrollTo(to, { duration: 1.1 });
+      else if (lenis) lenis.scrollTo(to, { immediate: true });
+      else window.scrollTo({ top: to, behavior: smoothIt && !calm ? 'smooth' : 'auto' });
+    };
+    $$('a[href="#contact"]').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();   // the smooth-scroll library would stop at the section's edge instead
+      if (location.hash !== '#contact') history.pushState(null, '', '#contact');
+      fit(true);
+    }));
+    if (location.hash === '#contact') addEventListener('load', () => setTimeout(() => fit(false), 60));
+    // the floating WhatsApp button hides while the card (which has its own) is on screen
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => root.classList.toggle('at-contact', es[0].isIntersecting), { threshold: 0.5 }).observe(card);
+  }
+
   const yr = $('#yr');
   if (yr) yr.textContent = String(new Date().getFullYear());
 
