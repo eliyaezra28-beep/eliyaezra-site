@@ -278,7 +278,7 @@
   });
 
   // soft reveals as things come into view
-  const auto = '.band .head .eye, .sv, .clip, .wi, .brow, .site, .album, .price-card, .step, .ph, .kit li, .rail figure, .filters, .about .facts';
+  const auto = '.band .head .eye, .sv, .clip, .wi, .brow, .site, .album, .price-card, .lp-card, .step, .ph, .kit li, .rail figure, .filters, .about .facts';
   $$(auto).forEach(el => {
     if (el.classList.contains('rv')) return;
     el.classList.add('rv');
