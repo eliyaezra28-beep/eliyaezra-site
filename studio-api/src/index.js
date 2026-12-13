@@ -1,7 +1,8 @@
 // studio-api: שרת אפליקציית ההכנסות של אליה עזרא סטודיו
 // Cloudflare Worker + D1. בלי ספריות חיצוניות.
 // אחסון: טבלת kv (נתונים, אנשי קשר, הגדרות אבטחה, מפתחות VAPID), טבלת subs (מנויי Push) וטבלת leads (פניות מהאתר).
-// פניות מהאתר: POST /api/lead נשמר ב־leads ונשלח לוואטסאפ של אליה דרך CallMeBot (סוד CALLMEBOT_KEY).
+// פניות מהאתר: POST /api/lead נשמר ב־leads ונשלח לוואטסאפ של אליה דרך CallMeBot (סוד CALLMEBOT_KEY);
+// בלי המפתח, או כשהוואטסאפ לא עובר, נשלחת התראה לאפליקציה.
 // Push נשלח בלי תוכן (בלי הצפנת payload); ה־Service Worker מושך את הטקסט מ־/api/feed.
 
 const ALLOWED_ORIGINS = [
@@ -246,10 +247,10 @@ async function sendWhatsApp(env, text) {
   }
 }
 async function deliverLead(env, l) {
-  const wa = await sendWhatsApp(env, leadText(l));
+  const wa = env.CALLMEBOT_KEY ? await sendWhatsApp(env, leadText(l)) : 'skip no key';
   await env.DB.prepare('UPDATE leads SET wa = ? WHERE id = ?').bind(wa, l.id).run();
   if (!wa.startsWith('ok')) {
-    // הוואטסאפ לא עבר: התראה לאפליקציה במקום, כדי שהפנייה לא תלך לאיבוד
+    // אין וואטסאפ: התראה לאפליקציה במקום, כדי שהפנייה לא תלך לאיבוד
     await kvSet(env, 'feed', { title: 'פנייה חדשה מהאתר', body: `${l.name} · ${l.phone}${l.service ? ' · ' + l.service : ''}`, url: '/studio/', at: Date.now() });
     await pushAll(env);
   }
@@ -257,7 +258,6 @@ async function deliverLead(env, l) {
 }
 async function takeLead(req, env, ctx) {
   if (!ALLOWED_ORIGINS.includes(req.headers.get('Origin') || '')) return json(req, { error: 'origin' }, 403);
-  if (!env.CALLMEBOT_KEY) return json(req, { error: 'not_ready' }, 503);
   const raw = await req.text();
   if (raw.length > 8000) return json(req, { error: 'too_big' }, 413);
   let b;
@@ -341,8 +341,6 @@ export default {
 
       // פנייה מהטפסים באתר (בלי טוקן; בודק מקור, שדה נסתר וקצב)
       if (path === '/api/lead' && req.method === 'POST') return takeLead(req, env, ctx);
-      // האתר שואל אם השליחה הישירה מוכנה; אם לא, הטפסים פותחים וואטסאפ כמו קודם
-      if (path === '/api/lead' && req.method === 'GET') return json(req, { ready: !!env.CALLMEBOT_KEY });
 
       // מכאן והלאה רק עם טוקן
       if (!(await checkToken(env, req))) return json(req, { error: 'unauthorized' }, 401);

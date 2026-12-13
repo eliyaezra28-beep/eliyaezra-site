@@ -167,8 +167,8 @@
     const pre = firstPk && cards.find(c => c.dataset.p === firstPk);
     if (pre) { showCat(pre.dataset.c, false); choose(pre, false); setTimeout(() => smooth(det), 300); }
 
-    // sending: site.js (eeLeadForm) posts it to the studio, or offers WhatsApp if that fails
-    if (window.eeLeadForm) window.eeLeadForm(form, { err, btn: $('#o-send', form), wa: $('#o-wa', form), check: () => {
+    // sending: site.js (eeLeadForm) posts it to the studio
+    if (window.eeLeadForm) window.eeLeadForm(form, { err, btn: $('#o-send', form), check: () => {
       const miss = [];
       $$('[required]', form).forEach(f => {
         const box = f.closest('.ofld');
@@ -197,8 +197,7 @@
         lines.push(m + ': ' + v);
       });
       const name = $('#o-fname', form).value.trim();
-      const wa = ['היי אליה, אשמח להזמין דרך האתר.', '', 'שירות: ' + cat, ...lines, '', 'שם: ' + name, 'טלפון: ' + phone.value.trim()];
-      return { miss, why, data: { name, phone: phone.value.trim(), service: cat, msg: lines.join('\n'), hp: $('#o-web', form).value }, wa: wa.join('\n') };
+      return { miss, why, data: { name, phone: phone.value.trim(), service: cat, msg: lines.join('\n'), hp: $('#o-web', form).value } };
     } });
     $$('input,select,textarea', form).forEach(f => f.addEventListener('input', () => f.removeAttribute('aria-invalid')));
   }

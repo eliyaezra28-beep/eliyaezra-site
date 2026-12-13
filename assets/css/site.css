@@ -129,6 +129,9 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 /* on iPhone a fading mask over a strip that moves while the page scrolls made Safari skip painting it, so the names and
    logos blinked; on touch screens the strips run edge to edge, so they need no mask */
 @media (hover:none){.mqw{-webkit-mask-image:none;mask-image:none}}
+.mqw.drag{touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.mqw.drag.grabbing{cursor:grabbing}
+.mqw img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .no-js .mq,.mq.css{animation:mq 70s linear infinite}
 .mq span{direction:rtl;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#e9dfd7;font-weight:500;font-size:16px}
 @keyframes mq{from{transform:translateX(-50%)}to{transform:translateX(0)}}
@@ -267,7 +270,7 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .form .err:empty{display:none}
 .form [aria-invalid]{border-color:rgba(255,155,122,.75)}
 .form button.btn[disabled]{opacity:.6;cursor:progress}
-.form .lead-wa[hidden]{display:none}
+.form .err a{color:var(--am);text-decoration:underline;text-underline-offset:3px}
 .form .sent{display:none}
 .form.done>:not(.sent){display:none!important}
 .form.done .sent{display:grid;gap:10px;padding:clamp(6px,2vw,18px) 0;outline:none;animation:sentin .6s var(--ease) both}

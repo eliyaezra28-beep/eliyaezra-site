@@ -202,10 +202,9 @@
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   }
 
-  // forms: the details go straight to the studio (studio-api), which sends Eliya a WhatsApp message.
-  // If that fails, the visitor gets a WhatsApp button with the same message ready instead.
+  // forms: the details go straight to the studio (studio-api), which stores them and tells Eliya
+  // (WhatsApp through CallMeBot, or a notification in the studio app). The visitor never leaves the page.
   const LEAD_API = 'https://studio-api.eliyaezra28.workers.dev/api/lead';
-  const WA_TO = 'https://wa.me/972528790392?text=';
   window.eeLead = async (data) => {
     const ctl = new AbortController(), stop = setTimeout(() => ctl.abort(), 15000);
     try {
@@ -217,24 +216,13 @@
       if (!r.ok || !j.ok) throw new Error(j.error || 'http ' + r.status);
     } finally { clearTimeout(stop); }
   };
-  // asked once, when someone starts filling a form: until the studio side is set up, forms open WhatsApp as before
-  let leadReady = null;
-  const askReady = () => {
-    if (leadReady) return;
-    leadReady = 'asking';
-    fetch(LEAD_API, { cache: 'no-store' })
-      .then(r => r.json().then(j => { leadReady = r.ok && j.ready ? 'yes' : 'no'; }))
-      .catch(() => { leadReady = 'unknown'; });
-  };
   window.eeLeadForm = (form, o) => {
-    const err = o.err, btn = o.btn, wa = o.wa, label = btn.textContent;
-    form.addEventListener('focusin', askReady);
+    const err = o.err, btn = o.btn, label = btn.textContent;
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); });
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (btn.disabled) return;
       err.textContent = '';
-      wa.hidden = true;
       const r = o.check();
       if (r.miss.length) {
         r.miss.forEach(f => f.setAttribute('aria-invalid', ''));
@@ -242,7 +230,6 @@
         r.miss[0].focus();
         return;
       }
-      if (leadReady === 'no') { window.open(WA_TO + encodeURIComponent(r.wa), '_blank', 'noopener'); return; }
       btn.disabled = true;
       btn.textContent = 'שולח...';
       try {
@@ -258,9 +245,7 @@
           if (ln) ln.scrollTo(ok, { offset: -140 }); else ok.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
       } catch (x) {
-        wa.href = WA_TO + encodeURIComponent(r.wa);
-        wa.hidden = false;
-        err.textContent = 'לא הצלחתי לקבל את הפרטים מכאן כרגע. אפשר לשלוח אותם בוואטסאפ, ההודעה כבר מוכנה:';
+        err.innerHTML = 'השליחה לא עברה כרגע. נסו שוב בעוד רגע, או התקשרו: <a href="tel:+972528790392" dir="ltr">052-8790392</a>';
       } finally {
         btn.disabled = false;
         btn.textContent = label;
@@ -272,23 +257,17 @@
   if (form) {
     const f = id => $('#' + id, form);
     window.eeLeadForm(form, {
-      err: f('lead-err'), btn: f('send'), wa: f('lead-wa'),
+      err: f('lead-err'), btn: f('send'),
       check: () => {
         const name = f('f-name').value.trim(), phone = f('f-phone').value.trim();
         const service = f('f-service').value, msg = f('f-msg').value.trim();
         const miss = [];
         if (!name) miss.push(f('f-name'));
         if (phone.replace(/\D/g, '').length < 9) miss.push(f('f-phone'));
-        let text = 'היי אליה, הגעתי מהאתר.';
-        if (name) text += ' קוראים לי ' + name + '.';
-        if (service) text += ' אשמח לשמוע על ' + service + '.';
-        if (msg) text += '\n' + msg;
-        if (phone) text += '\nטלפון: ' + phone;
         return {
           miss,
           why: !name && miss.length > 1 ? 'כדי שאוכל לחזור אליכם, מלאו שם ומספר טלפון.' : !name ? 'חסר שם.' : 'חסר מספר טלפון שלם לחזרה.',
           data: { name, phone, service, msg, hp: f('f-web').value },
-          wa: text,
         };
       },
     });
@@ -497,15 +476,56 @@
     cov.style.height = (innerHeight + pinDist) + 'px';
   };
 
-  // the marquee drifts on its own and speeds up with the scroll
-  const mq = $('.mq');
-  let mqx = 0, mqHalf = 0, mqOn = true;   // moved only while on screen
-  if (mq && !calm) {
-    mq.classList.remove('css');
-    const measure = () => { mqHalf = mq.scrollWidth / 2; };
-    measure(); addEventListener('resize', measure);
-    if ('IntersectionObserver' in window) new IntersectionObserver(es => { mqOn = es[0].isIntersecting; }).observe(mq);
-  }
+  // strips (artists' names, client logos): they drift on their own and speed up with the scroll,
+  // and a finger or the mouse can drag them, with a soft glide after letting go
+  const strips = calm ? [] : $$('.mq').map(el => {
+    const w = el.parentElement, logos = !!el.closest('.lg');
+    const dur = parseFloat(el.style.animationDuration) || 70;
+    const s = { x: 0, half: 0, speed: 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, dir: logos ? -1 : 1, boost: logos ? 0.35 : 1 };
+    el.classList.remove('css');
+    const measure = () => { s.half = el.scrollWidth / 2; if (logos) s.speed = s.half / dur; };
+    measure();
+    addEventListener('resize', measure);
+    addEventListener('load', measure);
+    el.addEventListener('load', measure, true);   // logo pictures change the width as they arrive
+    if ('IntersectionObserver' in window) new IntersectionObserver(es => { s.on = es[0].isIntersecting; }).observe(w);
+    s.paint = () => {
+      if (!s.half) return;
+      s.x = ((s.x % s.half) + s.half) % s.half;
+      el.style.transform = 'translate3d(' + (s.x - s.half).toFixed(1) + 'px,0,0)';
+    };
+    w.classList.add('drag');
+    w.addEventListener('dragstart', e => e.preventDefault());
+    w.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      s.drag = true; s.fling = 0; s.v = 0; s.px = e.clientX; s.pt = e.timeStamp;
+      w.classList.add('grabbing');
+      if (e.pointerType === 'mouse') w.setPointerCapture(e.pointerId);
+    });
+    w.addEventListener('pointermove', e => {
+      if (!s.drag) return;
+      const dx = e.clientX - s.px, ms = Math.max(1, e.timeStamp - s.pt);
+      s.x += dx;
+      s.v = s.v * 0.5 + (dx / ms * 1000) * 0.5;
+      s.px = e.clientX; s.pt = e.timeStamp;
+      s.paint();
+    });
+    const end = e => {
+      if (!s.drag) return;
+      s.drag = false;
+      w.classList.remove('grabbing');
+      const still = e.type === 'pointercancel' || e.timeStamp - s.pt > 90;
+      s.fling = still ? 0 : Math.max(-2600, Math.min(2600, s.v));
+    };
+    w.addEventListener('pointerup', end);
+    w.addEventListener('pointercancel', end);
+    w.addEventListener('wheel', e => {   // sideways on a trackpad
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      s.fling = 0; s.x -= e.deltaX; s.paint();
+    }, { passive: false });
+    return s;
+  });
 
   // waves above the footer: three soft hills of thin orange lines (the same picture as the svg),
   // rising from below as the page ends and always swelling gently, like a slow sea
@@ -605,10 +625,12 @@
         const c = r.top + r.height / 2 - vh / 2;
         el.style.translate = '0 ' + (c * parseFloat(el.dataset.speed)).toFixed(1) + 'px';
       }
-      if (mq && mqHalf && mqOn) {
-        mqx += (28 + Math.min(Math.abs(vel) * 9, 260)) * dt;
-        if (mqx >= mqHalf) mqx -= mqHalf;
-        mq.style.transform = 'translate3d(' + (mqx - mqHalf).toFixed(1) + 'px,0,0)';
+      for (const st of strips) {
+        if (!st.half || st.drag || (!st.on && !st.fling)) continue;
+        st.x += (st.dir * (st.speed + Math.min(Math.abs(vel) * 9, 260) * st.boost) + st.fling) * dt;
+        st.fling *= Math.exp(-3.2 * dt);
+        if (Math.abs(st.fling) < 4) st.fling = 0;
+        st.paint();
       }
       if (pinDist && cov.classList.contains('pin')) {
         const r = cov.getBoundingClientRect();
