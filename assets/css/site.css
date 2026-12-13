@@ -654,3 +654,4 @@ html.intro,.intro body{overflow:hidden}
 @keyframes lgr{from{opacity:0;transform:translateX(-9%)}}
 @keyframes lgs{from{opacity:0;transform:translateY(6%)}}
 .logo:hover .lgw::before,.logo:focus-visible .lgw::before{opacity:.6}
+@media (max-width:350px){.lgw{width:124px}}   /* the 320px header: room between the logo and the talk button */
