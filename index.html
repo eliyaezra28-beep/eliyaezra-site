@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=c06b52ab">
 <link rel="preload" href="assets/fonts/os-aran-w-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/os-aran-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=76feb37d">
+<link rel="stylesheet" href="assets/css/site.css?v=4a6cb57b">
 <link rel="stylesheet" href="assets/css/pages.css?v=1d8739de">
 <script>try{var a11y=JSON.parse(localStorage.getItem('a11y')||'{}');if(a11y.rm)document.documentElement.classList.add('rm');if(a11y.hl)document.documentElement.classList.add('hl')}catch(e){}</script>
 <script>(function(){try{var d=document.documentElement,s=sessionStorage,c=navigator.connection,q=/[?&]intro=1/.test(location.search);if(q||!(s.getItem('ee-seen')||d.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches||c&&c.saveData)){d.classList.add('intro');setTimeout(function(){if(d.classList.contains('intro')){d.classList.remove('intro');document.dispatchEvent(new Event('introend'))}},10000)}s.setItem('ee-seen','1')}catch(e){}})()</script>
@@ -30,19 +30,19 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"אליה עזרא סטודיו","url":"https://eliyaezra.com/","telephone":"+972-52-879-0392","image":"https://eliyaezra.com/assets/img/og.jpg","address":{"@type":"PostalAddress","addressLocality":"עכו","addressCountry":"IL"},"sameAs":["https://www.instagram.com/eliyaezraofficial/"]}</script>
 </head>
 <body>
-<div id="intro"><video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video><button type="button" class="intro-skip">דלג</button></div>
+<div id="intro"><video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video></div>
 <script>(function(){var d=document.documentElement,o=document.getElementById('intro');if(!d.classList.contains('intro')){o.remove();return}
-var v=o.querySelector('video'),done=0,t;v.src=innerHeight>innerWidth*1.15?'assets/media/intro/intro-tall.mp4?v=a18ec1c6':'assets/media/intro/intro-wide.mp4?v=4d110fa4';
+var v=o.querySelector('video'),done=0,t;v.src=innerHeight>innerWidth*1.15?'assets/media/intro/intro-tall.mp4?v=e0b2de8c':'assets/media/intro/intro-wide.mp4?v=521f55ec';
 function end(){if(done)return;done=1;clearTimeout(t);o.classList.add('out');d.classList.remove('intro');document.dispatchEvent(new Event('introend'));setTimeout(function(){o.remove()},1100)}
 v.addEventListener('ended',end);v.addEventListener('error',end);o.addEventListener('click',end);
 addEventListener('keydown',function(e){if(e.key==='Escape')end()});
-t=setTimeout(end,3000);v.addEventListener('playing',function(){clearTimeout(t);t=setTimeout(end,6500)});
+t=setTimeout(end,3000);v.addEventListener('playing',function(){clearTimeout(t);t=setTimeout(end,4500);(function chk(){if(done)return;if(v.currentTime>=2.75)return end();requestAnimationFrame(chk)})()});
 var p=v.play();if(p&&p.catch)p.catch(end)})()</script>
 <a class="skip" href="#main">דלגו לתוכן</a>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><span class="spot"></span></div>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="./" aria-label="אליה עזרא סטודיו, לעמוד הבית"><img src="assets/img/logo-white.png" alt="ELIYA EZRA STUDIO" width="410" height="115"></a>
+    <a class="logo" href="./" aria-label="אליה עזרא סטודיו, לעמוד הבית"><span class="lgw"><img class="lg lg-l" src="assets/img/logo-white.png" alt="ELIYA EZRA STUDIO" width="410" height="115"><img class="lg lg-m" src="assets/img/logo-white.png" alt="" aria-hidden="true" width="410" height="115"><img class="lg lg-r" src="assets/img/logo-white.png" alt="" aria-hidden="true" width="410" height="115"><img class="lg lg-s" src="assets/img/logo-white.png" alt="" aria-hidden="true" width="410" height="115"></span></a>
     <nav class="nav" id="nav" aria-label="ניווט ראשי"><a href="work/">עבודות</a><a href="clips/">קליפים</a><a href="photography/">צילום</a><a href="branding/">מיתוג</a><a href="services/">שירותים</a><a href="pricing/">מחירון</a><a href="about/">אודות</a></nav>
     <a class="btn p talk" href="#contact"><span>בואו נדבר</span></a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="תפריט"><span></span></button>
