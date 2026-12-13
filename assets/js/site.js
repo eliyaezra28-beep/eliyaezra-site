@@ -13,6 +13,9 @@
     lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -84 } });
     window.__lenis = lenis;   // the accessibility panel stops it when motion is turned down
   }
+  // while the opening screen plays, the page waits: no scrolling, and the numbers count only once it has faded
+  const afterIntro = f => { if (root.classList.contains('intro')) document.addEventListener('introend', f, { once: true }); else f(); };
+  if (lenis && root.classList.contains('intro')) { lenis.stop(); afterIntro(() => lenis.start()); }
 
   let io = null;
   const reveal = els => els.forEach(el => { if (io) io.observe(el); else el.classList.add('in'); });
@@ -370,7 +373,7 @@
       seenN.unobserve(en.target);
       count(en.target);
     }), { threshold: 0.6 });
-    nums.forEach(b => seenN.observe(b));
+    afterIntro(() => nums.forEach(b => seenN.observe(b)));
   }
 
   // gradient words: one continuous gradient across the words of a line, as before the split

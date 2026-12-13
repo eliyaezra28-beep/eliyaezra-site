@@ -21,14 +21,23 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=c06b52ab">
 <link rel="preload" href="assets/fonts/os-aran-w-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/os-aran-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=a9a0fa3c">
+<link rel="stylesheet" href="assets/css/site.css?v=76feb37d">
 <link rel="stylesheet" href="assets/css/pages.css?v=1d8739de">
 <script>try{var a11y=JSON.parse(localStorage.getItem('a11y')||'{}');if(a11y.rm)document.documentElement.classList.add('rm');if(a11y.hl)document.documentElement.classList.add('hl')}catch(e){}</script>
+<script>(function(){try{var d=document.documentElement,s=sessionStorage,c=navigator.connection,q=/[?&]intro=1/.test(location.search);if(q||!(s.getItem('ee-seen')||d.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches||c&&c.saveData)){d.classList.add('intro');setTimeout(function(){if(d.classList.contains('intro')){d.classList.remove('intro');document.dispatchEvent(new Event('introend'))}},10000)}s.setItem('ee-seen','1')}catch(e){}})()</script>
 <script src="assets/js/shabbat.js" data-to="shabbat/?closed=1" data-home="./"></script>
 <script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__ok)document.documentElement.classList.remove('js')},3500)</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"אליה עזרא סטודיו","url":"https://eliyaezra.com/","telephone":"+972-52-879-0392","image":"https://eliyaezra.com/assets/img/og.jpg","address":{"@type":"PostalAddress","addressLocality":"עכו","addressCountry":"IL"},"sameAs":["https://www.instagram.com/eliyaezraofficial/"]}</script>
 </head>
 <body>
+<div id="intro"><video muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video><button type="button" class="intro-skip">דלג</button></div>
+<script>(function(){var d=document.documentElement,o=document.getElementById('intro');if(!d.classList.contains('intro')){o.remove();return}
+var v=o.querySelector('video'),done=0,t;v.src=innerHeight>innerWidth*1.15?'assets/media/intro/intro-tall.mp4?v=a18ec1c6':'assets/media/intro/intro-wide.mp4?v=4d110fa4';
+function end(){if(done)return;done=1;clearTimeout(t);o.classList.add('out');d.classList.remove('intro');document.dispatchEvent(new Event('introend'));setTimeout(function(){o.remove()},1100)}
+v.addEventListener('ended',end);v.addEventListener('error',end);o.addEventListener('click',end);
+addEventListener('keydown',function(e){if(e.key==='Escape')end()});
+t=setTimeout(end,3000);v.addEventListener('playing',function(){clearTimeout(t);t=setTimeout(end,6500)});
+var p=v.play();if(p&&p.catch)p.catch(end)})()</script>
 <a class="skip" href="#main">דלגו לתוכן</a>
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><span class="spot"></span></div>
 <header class="top">
@@ -204,7 +213,7 @@
 <dialog id="lb" aria-label="תצוגת תמונה"><button class="x" type="button" aria-label="סגירה">✕</button><figure><img alt=""><figcaption></figcaption></figure><button class="lbn prev" type="button" aria-label="התמונה הקודמת"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="lbn next" type="button" aria-label="התמונה הבאה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></dialog>
 <dialog id="player" aria-label="נגן וידאו"><button class="x" type="button" aria-label="סגירה">✕</button><div class="vid"><iframe title="נגן יוטיוב" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen src="about:blank"></iframe><div class="alt" hidden><img alt=""><a class="btn p" href="https://www.youtube.com/" target="_blank" rel="noopener">לצפייה ביוטיוב</a></div></div><a class="out" href="https://www.youtube.com/" target="_blank" rel="noopener" hidden>הקליפ לא נפתח? לצפייה ביוטיוב</a></dialog>
 <script src="assets/js/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=9f2aab90" defer></script>
+<script src="assets/js/site.js?v=a63a6175" defer></script>
 <script src="assets/js/pages.js?v=7bc2bab4" defer></script>
 </body>
 </html>
