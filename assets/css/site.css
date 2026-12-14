@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .skip{position:absolute;inset-inline-start:16px;top:-60px;z-index:100;background:var(--or);color:#160b04;padding:10px 16px;border-radius:999px;font-weight:500}
 .skip:focus{top:12px}
 .wrap{max-width:var(--max);margin-inline:auto;padding-inline:max(20px,4vw)}
-.band{position:relative;padding-block:clamp(72px,9vw,128px)}
+.band{position:relative;--bp:clamp(56px,6.2vw,92px);padding-block:var(--bp)}
 .alt{background:var(--bg2);border-block:1px solid var(--line2)}
 
 /* background light: slow drifting embers + a soft halo that follows the cursor */
@@ -216,7 +216,7 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .rail figcaption{margin-top:12px;font-size:15px;line-height:1.35}
 .rail figcaption span{display:block;color:var(--mut);font-size:14px}
 .covers.pin{padding:0}
-.covers.pin .stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding-block:90px 40px}
+.covers.pin .stick{position:sticky;top:0;overflow:hidden;padding-block:var(--bp)}   /* site.js sets top, so the covers are held centred under the header */
 .covers.pin .rail{overflow:visible;scroll-snap-type:none;will-change:transform}
 .bar{height:2px;margin-top:34px;border-radius:2px;background:var(--line2);overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--grad);transform-origin:right;transform:scaleX(var(--p,0))}
@@ -236,7 +236,7 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:start}
 .about p{margin:0 0 18px;color:var(--mut);font-size:18px}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px;padding:0;list-style:none}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
 .facts li{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:15px}
 
 /* pricing */

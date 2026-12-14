@@ -28,7 +28,7 @@
 .phead .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
 .sec-h{font-size:clamp(30px,4vw,48px);line-height:1.08;letter-spacing:-.02em;margin:0}
 .sub-h{font-size:clamp(22px,2.4vw,28px);margin:0 0 14px}
-.intro{font-size:clamp(19px,2vw,24px);line-height:1.6;color:var(--ink);max-width:34em;margin:0}
+p.intro{font-size:clamp(19px,2vw,24px);line-height:1.6;color:var(--ink);max-width:34em;margin:0}
 .muted{color:var(--mut)}
 .small{font-size:14.5px;color:var(--dim)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}

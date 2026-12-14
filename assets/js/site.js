@@ -439,16 +439,22 @@
   }));
 
   // covers: on laptops the section holds still while the covers glide sideways
-  const cov = $('.covers'), rail = cov && $('.rail', cov), fill = cov && $('.bar i', cov);
-  let pinDist = 0;
+  const cov = $('.covers'), rail = cov && $('.rail', cov), fill = cov && $('.bar i', cov), stick = cov && $('.stick', cov);
+  let pinDist = 0, pinTop = 0;
   const setupPin = () => {
-    if (!cov || !rail) return;
+    if (!cov || !rail || !stick) return;
     const want = !calm && innerWidth >= 900;
     cov.classList.toggle('pin', want);
-    if (!want) { cov.style.height = ''; rail.style.transform = ''; pinDist = 0; return; }
+    if (!want) { cov.style.height = ''; stick.style.top = ''; rail.style.transform = ''; pinDist = 0; return; }
     rail.style.transform = '';
     pinDist = Math.max(0, rail.scrollWidth - rail.clientWidth);
-    cov.style.height = (innerHeight + pinDist) + 'px';
+    // the section is only as tall as its content plus the sideways glide, so no empty screen above or below it;
+    // while it holds still, the content sits centred in the space under the header
+    const cs = getComputedStyle(stick), pt = parseFloat(cs.paddingTop), pb = parseFloat(cs.paddingBottom);
+    const sh = stick.offsetHeight, hd = $('header'), hh = hd ? hd.offsetHeight : 0;
+    pinTop = Math.round(hh + (innerHeight - hh - (sh - pt - pb)) / 2 - pt);
+    stick.style.top = pinTop + 'px';
+    cov.style.height = (sh + pinDist) + 'px';
   };
 
   // strips (artists' names, client logos): they drift on their own and speed up with the scroll,
@@ -514,10 +520,22 @@
       { x: 1250, h: 330, sp: .17, ph: 2.1 },
       { x: 800, h: 250, sp: .25, ph: 4.2 },
     ];
-    let W = 0, H = 0, t = 0, p = 0, inView = true, drawn = false, grad = null, sx = 1, ox = 0;
+    let W = 0, H = 0, t = 0, p = 0, inView = true, drawn = false, grad = null, sx = 1, ox = 0, rad = 0;
+    // when the page ends with the contact card, the waves rise right up to it: on the left they climb a little
+    // over its bottom edge, on the right they pass behind it, for a touch of depth
+    const last = wv.previousElementSibling && wv.previousElementSibling.lastElementChild;
+    const card = last && $('.contact', last);
+    const docTop = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
     const size = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = wv.clientWidth; H = wv.clientHeight;
+      if (card) {
+        wv.style.marginTop = '';
+        const gap = docTop(wv) - (docTop(card) + card.offsetHeight);
+        const crest = H * (1 - HILLS[0].h / SB), over = clamp(W * 0.03, 14, 48);
+        wv.style.marginTop = -Math.round(gap + crest + over) + 'px';
+        rad = parseFloat(getComputedStyle(card).borderBottomLeftRadius) || 0;
+      }
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const sw = W < 700 ? W * 2.6 : Math.max(1600, W * 1.2);   // wider than the screen, centred; on a phone less so, so whole hills show
@@ -577,6 +595,20 @@
           ctx.stroke();
         }
       }
+      if (card) {
+        // the right side of the card hides the lines behind it; across its middle they fade in, on its left they stay in front
+        const c = card.getBoundingClientRect(), x = c.left - r.left, y = c.top - r.top, w = c.width, h = c.height;
+        if (y < H && y + h > 0) {
+          const g = ctx.createLinearGradient(x, 0, x + w, 0), rr = Math.min(rad, w / 2, h / 2);
+          g.addColorStop(.3, 'rgba(0,0,0,0)'); g.addColorStop(.62, '#000');
+          ctx.globalCompositeOperation = 'destination-out'; ctx.globalAlpha = 1; ctx.fillStyle = g;
+          ctx.beginPath(); ctx.moveTo(x + rr, y);
+          ctx.arcTo(x + w, y, x + w, y + h, rr); ctx.arcTo(x + w, y + h, x, y + h, rr);
+          ctx.arcTo(x, y + h, x, y, rr); ctx.arcTo(x, y, x + w, y, rr); ctx.closePath();
+          ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+        }
+      }
       ctx.globalAlpha = 1;
       drawn = true;
     };
@@ -609,7 +641,7 @@
       }
       if (pinDist && cov.classList.contains('pin')) {
         const r = cov.getBoundingClientRect();
-        const p = clamp(-r.top / pinDist, 0, 1);
+        const p = clamp((pinTop - r.top) / pinDist, 0, 1);
         rail.style.transform = 'translate3d(' + (p * pinDist).toFixed(1) + 'px,0,0)';
         if (fill) fill.parentElement.style.setProperty('--p', p.toFixed(4));
       }
