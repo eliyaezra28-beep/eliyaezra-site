@@ -138,7 +138,7 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 
 /* services: cards with their work in a clear window; it moves (video plays, pictures change) on hover */
 .svc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
-.sv{--mx:50%;--my:50%;grid-column:span 2;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:250px;padding:28px 30px;border-radius:26px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(90% 120% at 100% 0%,rgba(242,105,6,.06),transparent 60%),#0e0a08;isolation:isolate;transition:transform .8s var(--ease),border-color .5s,box-shadow .8s var(--ease)}
+.sv{--mx:50%;--my:50%;grid-column:span 2;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:250px;padding:22px 26px;border-radius:26px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(90% 120% at 100% 0%,rgba(242,105,6,.06),transparent 60%),#0e0a08;isolation:isolate;transition:transform .8s var(--ease),border-color .5s,box-shadow .8s var(--ease)}
 .sv.w{grid-column:span 3}
 .sv::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:radial-gradient(340px circle at var(--mx) var(--my),rgba(242,105,6,.13),transparent 70%);opacity:0;transition:opacity .5s}
 .sv::after{content:"";position:absolute;z-index:2;inset-inline-start:-120px;bottom:-120px;width:280px;height:280px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(242,105,6,.2),transparent);opacity:0;transition:opacity .8s}
@@ -159,21 +159,16 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .sv-m .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .sv-m .tile img.on{opacity:1}
 .sv-m::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(14,10,8,.97) 0%,rgba(14,10,8,.6) 42%,rgba(14,10,8,.12) 100%),linear-gradient(270deg,rgba(14,10,8,.7) 0%,rgba(14,10,8,0) 62%)}
-/* on a computer, while a card plays its work, the description steps aside and only the title and "לפרטים" stay at the bottom */
-@media (hover:hover){
-  .sv p{max-height:6em;transition:color .5s,opacity .4s ease,max-height .7s var(--ease),min-height .7s var(--ease),margin .7s var(--ease)}
-  .sv:hover p{opacity:0;max-height:0;min-height:0;margin-top:0}
-  .sv:hover .go{margin-top:12px}
-  .sv-m::after{background:linear-gradient(0deg,rgba(14,10,8,.92) 0%,rgba(14,10,8,.5) 26%,rgba(14,10,8,0) 50%),linear-gradient(270deg,rgba(14,10,8,.4) 0%,rgba(14,10,8,0) 45%)}
-}
+/* the text sits close together at the bottom, so the work playing in the card stays in view; the shade covers only the bottom */
+.sv-m::after{background:linear-gradient(0deg,rgba(14,10,8,.94) 0%,rgba(14,10,8,.62) 30%,rgba(14,10,8,0) 58%),linear-gradient(270deg,rgba(14,10,8,.45) 0%,rgba(14,10,8,0) 48%)}
 .sv .badge{position:absolute;z-index:3;top:24px;inset-inline-end:24px;margin:0;background:rgba(10,7,6,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .sv-b{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start}
 .sv h3{font-size:clamp(24px,2vw,31px);line-height:1.15;transition:color .5s}
 .sv:hover h3,.sv.act h3{color:#ffb36b}
-.sv p{margin:10px 0 0;max-width:34em;min-height:3.1em;color:var(--mut);font-size:15.5px;line-height:1.55;transition:color .5s}
+.sv p{margin:5px 0 0;max-width:30em;min-height:2.9em;color:var(--mut);font-size:14.5px;line-height:1.45;transition:color .5s}
 .sv.w p{min-height:0}
 .sv:hover p,.sv.act p{color:rgba(246,236,227,.9)}
-.sv .go{position:relative;margin-top:18px;padding-bottom:4px;font-size:15px;font-weight:500;color:#e9dfd7;transition:color .4s}
+.sv .go{position:relative;margin-top:10px;padding-bottom:3px;font-size:15px;font-weight:500;color:#e9dfd7;transition:color .4s}
 .sv .go::after{content:"";position:absolute;inset-inline:0;bottom:0;height:1px;background:currentColor;transform:scaleX(.4);transform-origin:right;transition:transform .6s var(--ease)}
 .sv:hover .go,.sv.act .go{color:var(--am)}
 .sv:hover .go::after,.sv.act .go::after{transform:scaleX(1)}
@@ -560,8 +555,8 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
   body{font-size:16px}
   .prices,.clips{grid-template-columns:minmax(0,1fr)}
   .svc{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:12px}
-  .sv{min-height:228px;padding:24px 22px;border-radius:22px}
-  .sv p,.sv.w p{min-height:0;font-size:15px}
+  .sv{min-height:228px;padding:20px 20px;border-radius:22px}
+  .sv p,.sv.w p{min-height:0;font-size:14.5px}
   .sv .badge{top:20px;inset-inline-end:20px}
   .sv:hover,.sv.act{transform:none}
   .work .ribbon.full{display:none}
