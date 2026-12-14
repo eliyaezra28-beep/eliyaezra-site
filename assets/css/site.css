@@ -159,6 +159,13 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .sv-m .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 .sv-m .tile img.on{opacity:1}
 .sv-m::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(14,10,8,.97) 0%,rgba(14,10,8,.6) 42%,rgba(14,10,8,.12) 100%),linear-gradient(270deg,rgba(14,10,8,.7) 0%,rgba(14,10,8,0) 62%)}
+/* on a computer, while a card plays its work, the description steps aside and only the title and "לפרטים" stay at the bottom */
+@media (hover:hover){
+  .sv p{max-height:6em;transition:color .5s,opacity .4s ease,max-height .7s var(--ease),min-height .7s var(--ease),margin .7s var(--ease)}
+  .sv:hover p{opacity:0;max-height:0;min-height:0;margin-top:0}
+  .sv:hover .go{margin-top:12px}
+  .sv-m::after{background:linear-gradient(0deg,rgba(14,10,8,.92) 0%,rgba(14,10,8,.5) 26%,rgba(14,10,8,0) 50%),linear-gradient(270deg,rgba(14,10,8,.4) 0%,rgba(14,10,8,0) 45%)}
+}
 .sv .badge{position:absolute;z-index:3;top:24px;inset-inline-end:24px;margin:0;background:rgba(10,7,6,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .sv-b{position:relative;z-index:3;display:flex;flex-direction:column;align-items:flex-start}
 .sv h3{font-size:clamp(24px,2vw,31px);line-height:1.15;transition:color .5s}
