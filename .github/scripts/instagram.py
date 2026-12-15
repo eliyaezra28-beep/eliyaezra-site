@@ -3,23 +3,21 @@
 Writes assets/data/ig.json and assets/img/ig/<id>.webp; the homepage section "מהאינסטגרם" reads them.
 The pictures are served from the site itself, so a visit never loads anything from Instagram.
 
-The token: the repo secret IG_TOKEN is the long-lived token made once in the Meta app. It lasts 60 days, so every
-week it is renewed, and the renewed token is kept encrypted in .github/ig-state.enc (the key is IG_TOKEN itself,
-which only GitHub knows). If IG_TOKEN is replaced, the old state can no longer be opened and the new token is used.
+The token: the repo secret IG_TOKEN is a token made in the Meta app "eliyaezra site" (Instagram API with Unified
+Login). Such a token works only on graph.facebook.com, with the account id instead of "me", and is not renewed here.
 """
-import json, os, subprocess, sys, time, urllib.parse, urllib.request
+import json, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timezone
 from io import BytesIO
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-API = os.environ.get('IG_API', 'https://graph.instagram.com')
+API = os.environ.get('IG_API', 'https://graph.facebook.com')
+ACCOUNT = '17841403607511117'      # the Instagram account eliyaezraofficial
 SECRET = os.environ.get('IG_TOKEN', '').strip()
-STATE = os.path.join(ROOT, '.github', 'ig-state.enc')
 DATA = os.path.join(ROOT, 'assets', 'data', 'ig.json')
 IMG = os.path.join(ROOT, 'assets', 'img', 'ig')
 KEEP, W, H = 8, 600, 750          # 8 newest posts, 4:5 pictures like the Instagram grid
-RENEW_DAYS = 7
 
 
 def get(path, **q):
@@ -28,38 +26,12 @@ def get(path, **q):
         return json.load(r)
 
 
-def openssl(args, data):
-    return subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-pass', 'env:IG_TOKEN'] + args,
-                          input=data, capture_output=True, check=True).stdout
-
-
-def load_state():
-    if os.path.exists(STATE):
-        try:
-            return json.loads(openssl(['-d', '-a', '-A'], open(STATE, 'rb').read()))
-        except Exception:
-            print('the saved token could not be opened (was IG_TOKEN replaced?); using IG_TOKEN')
-    return {'token': SECRET, 'renewed': 0}
-
-
-def save_state(st):
-    open(STATE, 'wb').write(openssl(['-e', '-a', '-A'], json.dumps(st).encode()) + b'\n')
-
-
 def main():
     if not SECRET:
         print('IG_TOKEN is not set yet: nothing to do'); return
-    st = load_state()
-    if time.time() - st.get('renewed', 0) > RENEW_DAYS * 86400:
-        try:
-            r = get('refresh_access_token', grant_type='ig_refresh_token', access_token=st['token'])
-            st = {'token': r['access_token'], 'renewed': int(time.time())}
-            save_state(st); print('token renewed, valid for', r.get('expires_in', 0) // 86400, 'days')
-        except Exception as e:      # a token younger than 24 hours cannot be renewed yet; it still works
-            print('token not renewed this time:', e)
-    me = get('me', fields='username', access_token=st['token'])
-    posts = get('me/media', fields='id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp',
-                limit=20, access_token=st['token']).get('data', [])
+    me = get(ACCOUNT, fields='username', access_token=SECRET)
+    posts = get(f'{ACCOUNT}/media', fields='id,caption,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp',
+                limit=20, access_token=SECRET).get('data', [])
     os.makedirs(IMG, exist_ok=True)
     items = []
     for p in posts:
