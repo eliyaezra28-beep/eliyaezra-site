@@ -17,7 +17,7 @@ ACCOUNT = '17841403607511117'      # the Instagram account eliyaezraofficial
 SECRET = os.environ.get('IG_TOKEN', '').strip()
 DATA = os.path.join(ROOT, 'assets', 'data', 'ig.json')
 IMG = os.path.join(ROOT, 'assets', 'img', 'ig')
-KEEP, W, H = 8, 600, 750          # 8 newest posts, 4:5 pictures like the Instagram grid
+KEEP, SIZE = 9, 1080                # 9 newest posts (3 rows of 3); longest side of a picture
 
 
 def get(path, **q):
@@ -38,24 +38,22 @@ def main():
         src = p.get('thumbnail_url') if p.get('media_type') == 'VIDEO' else p.get('media_url')
         if not src or not p.get('permalink'):
             continue
-        out = os.path.join(IMG, p['id'] + '.webp')
+        out = os.path.join(IMG, p['id'] + '-full.webp')
         if not os.path.exists(out):
             try:
                 with urllib.request.urlopen(src, timeout=30) as r:
                     im = Image.open(BytesIO(r.read())).convert('RGB')
             except Exception as e:
                 print('skipped', p['id'], e); continue
-            s = max(W / im.width, H / im.height)            # cover 600x750, cut from the centre
-            im = im.resize((max(W, round(im.width * s)), max(H, round(im.height * s))), Image.LANCZOS)
-            x, y = (im.width - W) // 2, (im.height - H) // 2
-            im.crop((x, y, x + W, y + H)).save(out, 'WEBP', quality=78, method=6)
+            im.thumbnail((SIZE, SIZE), Image.LANCZOS)         # the whole picture as it is, nothing cut or added
+            im.save(out, 'WEBP', quality=80, method=6)
         kind = 'reel' if p.get('media_type') == 'VIDEO' else 'album' if p.get('media_type') == 'CAROUSEL_ALBUM' else 'photo'
         cap = ' '.join((p.get('caption') or '').split())
-        items.append({'id': p['id'], 'url': p['permalink'], 'img': f'/assets/img/ig/{p["id"]}.webp', 'type': kind,
+        items.append({'id': p['id'], 'url': p['permalink'], 'img': f'/assets/img/ig/{p["id"]}-full.webp', 'type': kind,
                       'date': p.get('timestamp', '')[:10], 'alt': cap[:140]})
         if len(items) == KEEP:
             break
-    keep = {i['id'] + '.webp' for i in items}
+    keep = {i['id'] + '-full.webp' for i in items}
     for f in os.listdir(IMG):                                 # pictures of posts no longer among the newest
         if f not in keep:
             os.remove(os.path.join(IMG, f))
