@@ -288,6 +288,27 @@
   });
   reveal($$('.rv, .split'));
 
+  // Instagram: the newest posts, which a GitHub Action copies into the site once a day (assets/data/ig.json).
+  // The pictures are the site's own files, so nothing loads from Instagram; a post opens on Instagram when clicked.
+  const ig = $('#insta');
+  if (ig) fetch('/assets/data/ig.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(d => {
+    const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const icon = {
+      reel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>',
+      album: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 21H6a3 3 0 0 1-3-3V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    };
+    const items = (d && d.items || []).filter(i => /^https:\/\/www\.instagram\.com\//.test(i.url) && /^\/assets\/img\/ig\/[\w-]+\.webp$/.test(i.img));
+    if (items.length < 4) return;
+    $('.igrid', ig).innerHTML = items.slice(0, 8).map(i =>
+      `<a class="ig" href="${esc(i.url)}" target="_blank" rel="noopener" aria-label="${i.type === 'reel' ? 'רילס' : 'פוסט'} באינסטגרם${i.alt ? ': ' + esc(i.alt.slice(0, 80)) : ''}">`
+      + `<img src="${i.img}" alt="" width="600" height="750" loading="lazy" decoding="async">${icon[i.type] || ''}</a>`).join('');
+    ig.hidden = false;
+    const tiles = $$('.ig', ig);
+    tiles.forEach((el, k) => { el.classList.add('rv'); el.style.setProperty('--d', (k % 4) * 0.07 + 's'); });
+    reveal(tiles);
+    dispatchEvent(new Event('resize'));
+  }).catch(() => {});
+
   // service cards: dark until hovered; then their work fills them (a clip plays, a row of pictures changes one by one,
   // or the pictures change slowly); on phones, the card at the middle of the screen. Pictures load as the card nears view.
   const ytCmd = (f, func, args) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} };

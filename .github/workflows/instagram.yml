@@ -1,0 +1,28 @@
+# Copies the newest Instagram posts into the site once a day (see .github/scripts/instagram.py).
+name: instagram
+on:
+  schedule:
+    - cron: '17 4 * * *'      # every day at 04:17 UTC
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: instagram
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - run: python3 .github/scripts/instagram.py
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      - name: publish when something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for p in assets/data/ig.json assets/img/ig .github/ig-state.enc; do [ -e "$p" ] && git add -A "$p"; done
+          if git diff --cached --quiet; then echo "nothing changed"; exit 0; fi
+          git -c user.name="instagram-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Instagram: newest posts"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break || sleep $((i*5)); done
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages builds on its own"

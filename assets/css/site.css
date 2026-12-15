@@ -697,3 +697,11 @@ html.intro,.intro body{overflow:hidden}
 @keyframes lgs{from{opacity:0;transform:translateY(6%)}}
 .logo:hover .lgw::before,.logo:focus-visible .lgw::before{opacity:.6}
 @media (max-width:350px){.lgw{width:124px}}   /* the 320px header: room between the logo and the talk button */
+
+/* Instagram: the newest posts, copied into the site once a day (.github/scripts/instagram.py) */
+.igrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ig{position:relative;display:block;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;border:1px solid var(--line2);background:var(--card)}
+.ig img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s}
+.ig svg{position:absolute;top:12px;inset-inline-end:12px;width:22px;height:22px;color:#fff;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+@media (hover:hover){.ig:hover img{transform:scale(1.04);filter:brightness(1.06)}}
+@media (max-width:640px){.igrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ig:nth-child(n+7){display:none}.ig svg{top:9px;inset-inline-end:9px;width:18px;height:18px}}
