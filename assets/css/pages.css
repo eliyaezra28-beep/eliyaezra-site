@@ -176,11 +176,11 @@ details.acc>summary:focus-visible{outline:2px solid var(--am);outline-offset:-2p
 /* bare pages: card and Shabbat */
 body.bare{min-height:100vh;display:flex;flex-direction:column}
 .bare-main{flex:1;display:grid;place-items:center;padding:clamp(28px,5vw,64px) 20px}
-.vcard{position:relative;width:min(440px,100%);text-align:center;border-radius:30px;background:linear-gradient(180deg,#17100b 0%,#17100b 38%,#0f0a07 72%,#0c0806 100%);border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(242,105,6,.45),0 0 0 1px rgba(255,255,255,.02) inset;overflow:hidden;isolation:isolate}
-.vcard::before{content:"";position:absolute;inset:auto -30% -20% -30%;height:60%;background:radial-gradient(closest-side,rgba(242,105,6,.16),transparent);z-index:-1;pointer-events:none}
+.vcard{--mut:#dccfc4;--dim:#b3a499;position:relative;width:min(440px,100%);text-align:center;border-radius:30px;background:linear-gradient(180deg,#1e140e 0%,#1d140d 38%,#171009 72%,#130d09 100%);border:1px solid rgba(255,150,80,.3);box-shadow:0 40px 100px -36px rgba(242,105,6,.55),0 0 60px rgba(242,105,6,.08),inset 0 1px 0 rgba(255,210,170,.1);overflow:hidden;isolation:isolate}
+.vcard::before{content:"";position:absolute;inset:auto -30% -20% -30%;height:60%;background:radial-gradient(closest-side,rgba(242,105,6,.24),transparent);z-index:-1;pointer-events:none}
 .vcard .vtop{position:relative;aspect-ratio:6/5;overflow:hidden}
 .vcard .vtop .vph{width:100%;height:100%;object-fit:cover;object-position:50% 30%;animation:vc-zoom 18s var(--ease) both}
-.vcard .vtop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,8,6,.35) 0%,rgba(12,8,6,0) 22%,rgba(12,8,6,0) 52%,#17100b 100%);pointer-events:none}
+.vcard .vtop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,8,6,.35) 0%,rgba(12,8,6,0) 22%,rgba(12,8,6,0) 52%,#1e140e 100%);pointer-events:none}
 .vcard .vtop .lg{position:absolute;top:18px;inset-inline-start:18px;width:104px;height:auto;z-index:1;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55))}
 .vcard .in{position:relative;padding:0 24px 26px;margin-top:-54px}
 .vcard .hey{margin:0 0 2px;color:var(--am);font-size:15px;font-weight:500;letter-spacing:.04em}
@@ -193,19 +193,19 @@ body.bare{min-height:100vh;display:flex;flex-direction:column}
 .vcard .cta{width:100%;min-height:56px;font-size:17px;background:linear-gradient(270deg,#ff9a3d,#f26906 55%,#e2501a);box-shadow:0 16px 40px -14px rgba(242,105,6,.9)}
 .vcard .cta svg{width:22px;height:22px}
 .vcard .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.vcard .acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);font-size:14.5px;font-weight:500;transition:border-color .25s,background .25s,transform .3s var(--ease)}
+.vcard .acts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:76px;border-radius:18px;border:1px solid rgba(255,236,220,.16);background:rgba(255,236,220,.065);font-size:14.5px;font-weight:500;transition:border-color .25s,background .25s,transform .3s var(--ease)}
 .vcard .acts a svg{width:22px;height:22px;color:var(--am)}
-.vcard .acts a:hover{border-color:var(--or);background:rgba(242,105,6,.08);transform:translateY(-2px)}
+.vcard .acts a:hover{border-color:var(--or);background:rgba(242,105,6,.14);transform:translateY(-2px)}
 .vcard .save{width:100%;margin-top:10px;min-height:52px}
 .vcard .save svg,.vcard .share svg{color:var(--am)}
-.vcard .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 0;padding:16px 0;border-block:1px solid var(--line2)}
-.vcard .nums div+div{border-inline-start:1px solid var(--line2)}
+.vcard .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0 0;padding:16px 0;border-block:1px solid rgba(255,236,220,.12)}
+.vcard .nums div+div{border-inline-start:1px solid rgba(255,236,220,.12)}
 .vcard .nums b{display:block;font-size:24px;font-weight:500;line-height:1.2;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .vcard .nums span{display:block;color:var(--mut);font-size:13.5px}
-.vcard h2{margin:24px 0 12px;font-size:15px;font-weight:500;color:var(--dim);letter-spacing:.03em}
+.vcard h2{margin:24px 0 12px;font-size:15.5px;font-weight:500;color:var(--am);letter-spacing:.03em}
 .vcard .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.vcard .chips a{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,160,90,.22);background:rgba(242,105,6,.06);font-size:14.5px;transition:border-color .25s,background .25s}
-.vcard .chips a:hover{border-color:var(--or);background:rgba(242,105,6,.14)}
+.vcard .chips a{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,160,90,.36);background:rgba(242,105,6,.11);font-size:14.5px;transition:border-color .25s,background .25s}
+.vcard .chips a:hover{border-color:var(--or);background:rgba(242,105,6,.2)}
 .vcard .work{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .vcard .work a{display:block;border-radius:12px;overflow:hidden;aspect-ratio:1}
 .vcard .work img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
@@ -213,7 +213,16 @@ body.bare{min-height:100vh;display:flex;flex-direction:column}
 .vcard .all{display:inline-block;margin-top:14px;font-size:15px;font-weight:500;border-bottom:1px solid rgba(255,173,92,.45);padding-bottom:2px}
 .vcard .all:hover{color:var(--am)}
 .vcard .share{width:100%;margin-top:24px}
-.vcard .where{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;color:var(--dim);font-size:14.5px}
+.vcard .where{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 0;color:var(--mut);font-size:14.5px}
+/* the card's living background, as in the income app: a breathing orange light, and thin orange waves swelling slowly.
+   On wide screens the waves run along the foot of the screen behind the card; on phones, where the card fills the screen,
+   they swell at the card's own foot. pages.js draws them, in only one of the two places */
+.vbg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.vbg::before{content:"";position:absolute;inset:-10%;background:radial-gradient(50% 50% at 88% 8%,rgba(242,105,6,.28),transparent 70%),radial-gradient(45% 55% at 8% 40%,rgba(216,56,26,.2),transparent 70%),radial-gradient(60% 45% at 50% 108%,rgba(255,140,50,.16),transparent 70%);animation:breathe 9s ease-in-out infinite alternate}
+.vbg canvas{position:absolute;inset:auto 0 0 0;width:100%;height:clamp(240px,42vh,480px);opacity:.85}
+.vcard .vwaves{display:none;position:absolute;inset:auto 0 0 0;width:100%;height:190px;z-index:-1;pointer-events:none;opacity:.85}
+@media (max-width:699px){.vbg canvas{display:none}.vcard .vwaves{display:block}}
+.rm .vbg::before{animation:none}
 .vcard .where svg{width:16px;height:16px}
 .vcard .in>*{animation:vc-up .7s var(--ease) both}
 .vcard .in>:nth-child(2){animation-delay:.05s}.vcard .in>:nth-child(3){animation-delay:.1s}.vcard .in>:nth-child(4){animation-delay:.15s}
@@ -413,3 +422,5 @@ html:has(body.shab-light){background:#fff7f9}
 }
 @keyframes pdup{from{opacity:0;transform:translateY(40px)}}
 @media (prefers-reduced-motion:reduce){.pcat2:not([hidden]),.pdlg[open]{animation:none}}
+/* room under the card's last line for its waves on phones (after the phone padding above, so it wins) */
+@media (max-width:699px){.vcard .in{padding-bottom:120px}}
