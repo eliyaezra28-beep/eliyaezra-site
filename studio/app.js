@@ -339,7 +339,7 @@ function viewDash() {
   </section>
   ${a.length ? `<h2 class="h">דורש טיפול <small>${a.length}</small></h2><div class="list">${a.slice(0, 5).map(alertRow).join('')}</div>${a.length > 5 ? `<button class="btn sm o more" data-open-alerts type="button">הצג את כל ${a.length}</button>` : ''}` : ''}
   <h2 class="h">לקוחות עם יתרה <small>${cards.length}</small></h2>
-  ${cards.length ? cards.map((x) => clientCard(x.c, x.jobs)).join('') : `<div class="empty">אין כרגע יתרות פתוחות. כדי להוסיף עבודה לחץ על הפלוס למטה.</div>`}`;
+  ${cards.length ? `<div class="cgrid">${cards.map((x) => clientCard(x.c, x.jobs)).join('')}</div>` : `<div class="empty">אין כרגע יתרות פתוחות. כדי להוסיף עבודה לחץ על הפלוס למטה.</div>`}`;
 }
 function alertRow(a) {
   return `<button class="alert ${a.cls}" type="button" data-job="${a.job.id}"><span class="ic"></span><span class="grow"><b>${esc(a.client?.name || '')}</b> · ${esc(serviceName(a.job))}<br><span class="dim">${esc(a.text)}${a.cls !== 'rem' && leftOf(a.job) != null ? ' · ' + moneyT(leftOf(a.job)) : ''}</span></span></button>`;
@@ -362,7 +362,7 @@ function viewJobs() {
   <input class="search" type="search" id="jobQ" placeholder="חיפוש לפי לקוח או עבודה" value="${esc(jobFilter.q)}">
   <div class="chips" style="margin-bottom:10px">${wchips.map(([k, t]) => `<button class="chip" type="button" data-wf="${k}" aria-pressed="${jobFilter.work === k}">${t}</button>`).join('')}</div>
   <div class="chips" style="margin-bottom:16px">${pchips.map(([k, t]) => `<button class="chip" type="button" data-pf="${k}" aria-pressed="${jobFilter.pay === k}">${t}</button>`).join('')}</div>
-  ${list.length ? `<div class="ccard">${list.map((j) => jobBlock(j, true)).join('')}</div>` : `<div class="empty">אין עבודות שמתאימות לסינון.</div>`}`;
+  ${list.length ? `<div class="ccard jlist">${list.map((j) => jobBlock(j, true)).join('')}</div>` : `<div class="empty">אין עבודות שמתאימות לסינון.</div>`}`;
 }
 
 function viewClients() {
@@ -386,6 +386,7 @@ function viewSettings() {
   const perm = 'Notification' in window ? Notification.permission : 'unsupported';
   return `
   <h2 class="h" style="margin-top:6px">הגדרות</h2>
+  <div class="sgrid">
   <div class="sec ccard" style="padding:16px">
     <h3>התראות לאייפון</h3>
     ${ios && !standalone ? `<p class="hint">כדי לקבל התראות באייפון צריך קודם להוסיף את האפליקציה למסך הבית: בספארי לוחצים על כפתור השיתוף ואז על ״הוספה למסך הבית״. אחר כך פותחים אותה מהאייקון וחוזרים לכאן.</p>` : ''}
@@ -417,6 +418,7 @@ function viewSettings() {
   <div class="sec ccard" style="padding:16px">
     <h3>חשבון</h3>
     <div class="actions"><button class="btn sm" type="button" id="changePw">שינוי סיסמה</button><button class="btn sm danger" type="button" id="logoutBtn">יציאה</button></div>
+  </div>
   </div>
   <p class="hint" style="text-align:center;margin-top:18px">שרת: <span class="num">${esc(API.replace('https://', ''))}</span></p>`;
 }
