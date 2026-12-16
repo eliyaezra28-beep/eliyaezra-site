@@ -1,6 +1,6 @@
 // Service Worker של אפליקציית הניהול: התראות Push ועבודה בסיסית בלי רשת.
-const SHELL = 'studio-shell-v4';
-const FILES = ['./', 'index.html', 'app.css?v=3', 'app.js?v=4', 'services.js?v=3', 'manifest.webmanifest', '../assets/img/logo-white.png', 'icon-192.png'];
+const SHELL = 'studio-shell-v5';
+const FILES = ['./', 'index.html', 'app.css?v=4', 'app.js?v=4', 'services.js?v=3', 'bg.js?v=1', 'manifest.webmanifest', '../assets/img/logo-white.png', 'icon-192.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).catch(() => {}).then(() => self.skipWaiting()));
