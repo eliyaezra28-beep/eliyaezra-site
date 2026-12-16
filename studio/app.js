@@ -325,7 +325,7 @@ function viewDash() {
   }
   const cards = [...groups.entries()]
     .map(([cid, jobs]) => ({ c: clientById(cid) || { id: cid, name: 'לקוח שנמחק' }, jobs, bal: jobs.reduce((s, j) => s + (leftOf(j) || 0), 0), first: Math.min(...jobs.map((j) => dueInfo(j)?.d ?? 9999)) }))
-    .sort((x, y) => x.first - y.first || y.bal - x.bal);
+    .sort((x, y) => (x.c.name || '').localeCompare(y.c.name || '', 'he'));   // לפי א-ב (ביקשת 16.12.26); הדחופים מופיעים ב״דורש טיפול״
   return `
   <section class="hero">
     <div class="lbl">סה״כ יתרה לגבייה</div>
@@ -372,7 +372,7 @@ function viewClients() {
   const rows = list.map((c) => {
     const js = jobsOf(c.id);
     return { c, js, bal: js.filter(owes).reduce((s, j) => s + (leftOf(j) || 0), 0) };
-  }).sort((a, b) => b.bal - a.bal || a.c.name.localeCompare(b.c.name, 'he'));
+  }).sort((a, b) => (a.c.name || '').localeCompare(b.c.name || '', 'he'));   // לפי א-ב
   return `
   <h2 class="h" style="margin-top:6px">לקוחות <small>${data.clients.length}</small></h2>
   <input class="search" type="search" id="clientQ" placeholder="חיפוש לקוח" value="${esc(clientQ)}">
