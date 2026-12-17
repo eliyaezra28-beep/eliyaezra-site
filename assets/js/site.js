@@ -305,6 +305,82 @@
     dispatchEvent(new Event('resize'));
   }).catch(() => {});
 
+  // Reviews: messages from clients that the user sent (in the page, from data/testimonials.json), and the
+  // studio's Google rating and reviews, which the studio's server (the income app's Worker) asks Google for on
+  // each visit and keeps nothing. They run as a strip like the artists' names, over a faint wall of covers that
+  // slides slowly; with fewer than three they stand still in the middle. No reviews at all: no section.
+  const rvs = $('#reviews');
+  if (rvs) {
+    const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const g = u => typeof u === 'string' && /^https:\/\/(www\.|maps\.)?google\.com\//.test(u) ? u : '';
+    let local = [];
+    try { local = JSON.parse(($('.rv-local', rvs) || {}).textContent || '[]'); } catch (e) {}
+    local = (Array.isArray(local) ? local : []).filter(r => r && r.text && r.author);
+    const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+    const stars = (n, label) => '<span class="stars"' + (label ? ' role="img" aria-label="' + n + ' מתוך 5 כוכבים"' : '') + '>'
+      + [0, 1, 2, 3, 4].map(k => '<i' + (k < Math.round(n) ? ' class="on"' : '') + '>' + STAR + '</i>').join('') + '</span>';
+    const card = (r, dup) => {
+      const wa = r.source === 'whatsapp', who = esc(r.author), url = wa ? '' : g(r.url), more = wa ? '' : g(r.link), tab = dup ? ' tabindex="-1"' : '';
+      return '<figure class="rcard' + (wa ? ' chat' : '') + '"' + (dup ? ' aria-hidden="true"' : '') + '>'
+        + (wa ? '<span class="q" aria-hidden="true">”</span>' : stars(Math.max(1, Math.min(5, +r.stars || 5)), !dup))
+        + '<blockquote>' + esc(r.text) + '</blockquote>'
+        + (more && r.text.length > 220 ? '<a class="rmore" href="' + esc(more) + '" target="_blank" rel="noopener"' + tab + '>להמשך בגוגל</a>' : '')
+        + '<figcaption><span class="ini" aria-hidden="true">' + esc([...r.author.trim()][0] || '') + '</span><span><b>'
+        + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener"' + tab + '>' + who + '</a>' : who) + '</b><small>'
+        + (wa ? 'הודעה בוואטסאפ' : (r.when ? esc(r.when) + ' · ' : '') + 'Google') + '</small></span></figcaption></figure>';
+    };
+    const strip = $('.rvq', rvs), mq = $('.mq', strip);
+    const fill = list => {
+      // the strip moves to the right, so the reviews stand right to left in the order given; one set is
+      // repeated until it is wider than a big screen, then doubled for the loop
+      const still = calm || list.length < 3;
+      strip.classList.toggle('still', still);
+      if (still) { mq.innerHTML = list.map(r => card(r, false)).join(''); return; }
+      const back = list.slice().reverse(), rep = Math.max(1, Math.ceil(2800 / (back.length * 360)));
+      let one = back.map(r => card(r, false)).join('');
+      for (let k = 1; k < rep; k++) one += back.map(r => card(r, true)).join('');
+      mq.innerHTML = one + back.map(r => card(r, true)).join('').repeat(rep);
+      mq.dataset.start = '1';   // the strip puts the first review at the right edge
+    };
+    const show = () => {
+      if (!rvs.hidden) { dispatchEvent(new Event('resize')); return; }
+      // without moving what the visitor is looking at
+      const nx = rvs.nextElementSibling, y0 = nx ? nx.getBoundingClientRect().top : 0;
+      $$('img[data-src]', rvs).forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+      rvs.hidden = false;
+      const dy = nx ? nx.getBoundingClientRect().top - y0 : 0;
+      if (dy && y0 < 0) { if (lenis) lenis.scrollTo(scrollY + dy, { immediate: true, force: true }); else scrollBy(0, dy); }
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => rvs.classList.toggle('off', !es[0].isIntersecting)).observe(rvs);
+      dispatchEvent(new Event('resize'));
+    };
+    if (local.length) { fill(local); show(); }
+    const fromGoogle = d => {
+      const list = (d && Array.isArray(d.reviews) ? d.reviews : []).filter(r => r && r.text && r.author).slice(0, 10);
+      if (!list.length || !(d.rating > 0)) return;
+      const sc = $('.score', rvs);
+      $('b', sc).textContent = (+d.rating).toFixed(1);
+      $('.stars', sc).outerHTML = stars(+(+d.rating).toFixed(1), true);
+      const n = +d.count || list.length;
+      $('.cnt', sc).textContent = n === 1 ? 'ביקורת אחת בגוגל' : n.toLocaleString('he-IL') + ' ביקורות בגוגל';
+      sc.hidden = false;
+      const [all, write] = $$('.revs-cta a', rvs);
+      if (g(d.maps)) { all.href = g(d.maps); all.hidden = false; }
+      if (g(d.write)) { write.href = g(d.write); write.hidden = false; }
+      $('.gm', rvs).hidden = false;   // Google's data is shown with its name, as Google asks
+      fill(list.concat(local));
+      show();
+    };
+    if (rvs.dataset.api && 'IntersectionObserver' in window) {
+      const near = rvs.previousElementSibling || rvs;
+      const ask = new IntersectionObserver(es => {
+        if (!es.some(e => e.isIntersecting)) return;
+        ask.disconnect();
+        fetch(rvs.dataset.api, { cache: 'no-store', credentials: 'omit' }).then(r => r.ok ? r.json() : null).then(fromGoogle).catch(() => {});
+      }, { rootMargin: '0px 0px 700px 0px' });
+      ask.observe(near);
+    }
+  }
+
   // service cards: dark until hovered; then their work fills them (a clip plays, a row of pictures changes one by one,
   // or the pictures change slowly); on phones, the card at the middle of the screen. Pictures load as the card nears view.
   const ytCmd = (f, func, args) => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*'); } catch (e) {} };
@@ -477,11 +553,22 @@
   // strips (artists' names, client logos): they drift on their own and speed up with the scroll,
   // and a finger or the mouse can drag them, with a soft glide after letting go
   const strips = calm ? [] : $$('.mq').map(el => {
-    const w = el.parentElement, logos = !!el.closest('.lg');
+    const w = el.parentElement, logos = !!el.closest('.lg'), revs = w.classList.contains('rvq');
     const dur = parseFloat(el.style.animationDuration) || 70;
-    const s = { x: 0, half: 0, speed: 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, dir: logos ? -1 : 1, boost: logos ? 0.35 : 1 };
+    const s = { x: 0, half: 0, speed: revs ? 20 : 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, moved: 0, hold: false,
+      dir: logos ? -1 : 1, boost: logos || revs ? 0.35 : 1 };
     el.classList.remove('css');
-    const measure = () => { s.half = el.scrollWidth / 2; if (logos) s.speed = s.half / dur; };
+    const measure = () => {
+      const first = !s.half;
+      s.half = el.scrollWidth / 2;
+      if (logos) s.speed = s.half / dur;
+      if (revs && s.half && (first || el.dataset.start)) { s.x = w.clientWidth; delete el.dataset.start; }   // the first review at the right edge
+    };
+    if (revs) {   // a review can be read: the strip waits under the mouse
+      w.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') s.hold = true; });
+      w.addEventListener('pointerleave', () => { s.hold = false; });
+      w.addEventListener('click', e => { if (s.moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
+    }
     measure();
     addEventListener('resize', measure);
     addEventListener('load', measure);
@@ -495,15 +582,15 @@
     w.classList.add('drag');
     w.addEventListener('dragstart', e => e.preventDefault());
     w.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      s.drag = true; s.fling = 0; s.v = 0; s.px = e.clientX; s.pt = e.timeStamp;
+      if ((e.pointerType === 'mouse' && e.button !== 0) || w.classList.contains('still')) return;
+      s.drag = true; s.fling = 0; s.v = 0; s.px = e.clientX; s.pt = e.timeStamp; s.moved = 0;
       w.classList.add('grabbing');
       if (e.pointerType === 'mouse') w.setPointerCapture(e.pointerId);
     });
     w.addEventListener('pointermove', e => {
       if (!s.drag) return;
       const dx = e.clientX - s.px, ms = Math.max(1, e.timeStamp - s.pt);
-      s.x += dx;
+      s.x += dx; s.moved += Math.abs(dx);
       s.v = s.v * 0.5 + (dx / ms * 1000) * 0.5;
       s.px = e.clientX; s.pt = e.timeStamp;
       s.paint();
@@ -518,7 +605,7 @@
     w.addEventListener('pointerup', end);
     w.addEventListener('pointercancel', end);
     w.addEventListener('wheel', e => {   // sideways on a trackpad
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || w.classList.contains('still')) return;
       e.preventDefault();
       s.fling = 0; s.x -= e.deltaX; s.paint();
     }, { passive: false });
@@ -651,7 +738,7 @@
       }
       for (const st of strips) {
         if (!st.half || st.drag || (!st.on && !st.fling)) continue;
-        st.x += (st.dir * (st.speed + Math.min(Math.abs(vel) * 9, 260) * st.boost) + st.fling) * dt;
+        st.x += ((st.hold ? 0 : st.dir * (st.speed + Math.min(Math.abs(vel) * 9, 260) * st.boost)) + st.fling) * dt;
         st.fling *= Math.exp(-3.2 * dt);
         if (Math.abs(st.fling) < 4) st.fling = 0;
         st.paint();

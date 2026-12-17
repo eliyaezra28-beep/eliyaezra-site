@@ -53,6 +53,7 @@ async function ensureSchema(env) {
   await env.DB.batch([
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, ver INTEGER NOT NULL DEFAULT 0, updated INTEGER NOT NULL DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS subs (id TEXT PRIMARY KEY, endpoint TEXT UNIQUE NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS gcalls (day TEXT PRIMARY KEY, n INTEGER NOT NULL)'),
   ]);
   schemaReady = true;
 }
@@ -207,6 +208,58 @@ async function runDigest(env, force = false) {
   return pushAll(env);
 }
 
+// ---------- ביקורות גוגל לאתר ----------
+// עמוד הבית שואל כאן על הדירוג והביקורות של הסטודיו. הם מגיעים מ־Google Places API (New) בכל בקשה ולא נשמרים,
+// כי התנאים של גוגל מתירים לשמור רק את מזהה המקום. מכסה יומית שומרת על השימוש בתוך החלק החינמי של גוגל
+// (1,000 בקשות בחודש); מעבר לה עמוד הבית פשוט לא מציג את האזור עד מחר.
+// הגדרות ב־Cloudflare: סוד PLACES_KEY (מפתח ה־API של גוגל). רשות: משתנה PLACE_ID, אם החיפוש מוצא עסק אחר,
+// ומשתנה REVIEWS_PER_DAY במקום 30.
+const PLACES = 'https://places.googleapis.com/v1/';
+async function places(env, path, fields, body) {
+  const r = await fetch(PLACES + path, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'X-Goog-Api-Key': env.PLACES_KEY, 'X-Goog-FieldMask': fields, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!r.ok) throw new Error('places ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return r.json();
+}
+async function placeId(env) {
+  if (env.PLACE_ID) return env.PLACE_ID;
+  const saved = await kvGet(env, 'place_id');
+  if (saved) return saved.v;
+  // רק המזהה: הבקשה הזאת חינמית אצל גוגל
+  const found = await places(env, 'places:searchText', 'places.id', { textQuery: env.PLACE_QUERY || 'אליה עזרא סטודיו עכו', languageCode: 'he' });
+  const id = found.places && found.places[0] && found.places[0].id;
+  if (!id) throw new Error('place not found');
+  await kvSet(env, 'place_id', id);
+  return id;
+}
+async function googleReviews(env) {
+  if (!env.PLACES_KEY) return { error: 'no_key' };
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+  const cap = parseInt(env.REVIEWS_PER_DAY, 10) || 30;
+  const row = await env.DB.prepare('INSERT INTO gcalls (day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n').bind(day).first();
+  if (row.n > cap) return { error: 'daily_cap' };
+  if (row.n === 1) await env.DB.prepare('DELETE FROM gcalls WHERE day < ?').bind(day).run();
+  const p = await places(env, 'places/' + (await placeId(env)) + '?languageCode=he',
+    'id,displayName,rating,userRatingCount,reviews,googleMapsUri,googleMapsLinks');
+  const t = (x) => ((x && x.text) || '').trim();
+  return {
+    name: t(p.displayName), rating: p.rating || 0, count: p.userRatingCount || 0,
+    maps: (p.googleMapsLinks && p.googleMapsLinks.reviewsUri) || p.googleMapsUri || '',
+    write: (p.googleMapsLinks && p.googleMapsLinks.writeAReviewUri) || '',
+    reviews: (p.reviews || []).map((r) => ({
+      author: (r.authorAttribution && r.authorAttribution.displayName) || '',
+      url: (r.authorAttribution && r.authorAttribution.uri) || '',
+      stars: r.rating || 0,
+      when: r.relativePublishTimeDescription || '',
+      text: t(r.originalText) || t(r.text),
+      link: r.googleMapsUri || '',
+    })).filter((r) => r.text),
+  };
+}
+
 // ---------- ניתוב ----------
 export default {
   async fetch(req, env) {
@@ -256,6 +309,16 @@ export default {
       }
 
       if (path === '/api/vapid') return json(req, { key: (await vapidKeys(env)).pub });
+
+      // הדירוג והביקורות מגוגל, לעמוד הבית של האתר
+      if (path === '/api/reviews' && req.method === 'GET') {
+        try {
+          const r = await googleReviews(env);
+          return json(req, r, r.error ? 503 : 200);
+        } catch (e) {
+          return json(req, { error: 'google', detail: String(e.message || e).slice(0, 300) }, 502);
+        }
+      }
 
       // מכאן והלאה רק עם טוקן
       if (!(await checkToken(env, req))) return json(req, { error: 'unauthorized' }, 401);

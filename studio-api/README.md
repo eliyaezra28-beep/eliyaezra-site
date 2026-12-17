@@ -8,3 +8,7 @@
 - הסיסמה נקבעת בכניסה הראשונה לאפליקציה. מפתחות ה־VAPID נוצרים לבד בפעם הראשונה.
 
 עדכון הקוד: בדשבורד של Cloudflare, ב־Workers & Pages ← studio-api ← Edit code, מדביקים את `src/index.js` ולוחצים Deploy.
+
+ביקורות גוגל לאתר (‎/api/reviews‎): עמוד הבית של האתר שואל כאן על הדירוג והביקורות, והשרת מבקש אותם מ־Google Places API (New) בכל פעם ולא שומר אותם (לפי התנאים של גוגל נשמר רק מזהה המקום).
+- סוד `PLACES_KEY`: מפתח API של Google Cloud שמוגבל ל־Places API (New). מוסיפים ב־Settings ← Variables and Secrets, כסוג Secret.
+- רשות: משתנה `PLACE_ID` אם החיפוש לפי השם מוצא עסק אחר, ומשתנה `REVIEWS_PER_DAY` במקום 30 בקשות ביום (30 ביום נשארות בתוך 1,000 הבקשות החינמיות בחודש).

@@ -133,7 +133,7 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
 .mqw.drag.grabbing{cursor:grabbing}
 .mqw img{-webkit-user-drag:none;-webkit-touch-callout:none}
 .no-js .mq,.mq.css{animation:mq 70s linear infinite}
-.mq span{direction:rtl;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#e9dfd7;font-weight:500;font-size:16px}
+.mq>span{direction:rtl;white-space:nowrap;padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#e9dfd7;font-weight:500;font-size:16px}
 @keyframes mq{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 
 /* services: cards with their work in a clear window; it moves (video plays, pictures change) on hover */
@@ -501,6 +501,7 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 .mqw.lg img:hover{opacity:1}
 
 /* reviews from Google */
+.score[hidden]{display:none}
 .score{display:flex;align-items:center;gap:16px;padding:14px 22px;border-radius:22px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
 .score>b{font-size:clamp(38px,3.6vw,52px);font-weight:500;line-height:1;direction:ltr}
 .score .cnt{display:block;margin-top:6px;color:var(--mut);font-size:14px}
@@ -508,25 +509,46 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 .stars i{display:block;width:18px;height:18px}
 .stars i.on{color:#ffb547}
 .stars svg{display:block;width:100%;height:100%}
-.revs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
-.rev.s2{grid-column:span 2}.rev.s3{grid-column:span 3}.rev.s6{grid-column:1/-1}
-.rev{display:flex;flex-direction:column;gap:16px;margin:0;padding:26px;border-radius:24px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));transition:border-color .5s,transform .8s var(--ease)}
-.rev:hover{border-color:rgba(242,105,6,.4);transform:translateY(-4px)}
-.rev blockquote{margin:0;flex:1;color:#e9dfd7;font-size:16px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
-.rev figcaption{display:flex;align-items:center;gap:12px}
-.rev figcaption img,.rev .ini{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
-.rev .ini{display:grid;place-items:center;background:rgba(242,105,6,.16);color:var(--am);font-weight:500}
-.rev b{display:block;font-weight:500;font-size:15px}
-.rev b a{color:inherit}
-.rev small{display:block;color:var(--mut);font-size:13px}
+/* the section: a faint wall of covers, tilted, each column sliding slowly up or down (the user's choice, like the
+   start of the story promo), and over it the reviews as a moving strip like the artists' names */
+.reviews{overflow:hidden;isolation:isolate}
+.reviews>.wrap,.reviews>.rvq{position:relative;z-index:1}
+.rvbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.rvbg-in{position:absolute;inset:-25% -20%;display:flex;justify-content:center;gap:16px;opacity:.17;transform:rotate(-12deg)}
+.rvbg .c{flex:none;width:190px;animation:rvup var(--t,80s) linear infinite;will-change:transform}
+.rvbg .c:nth-child(even){animation-name:rvdown}
+.rvbg img{display:block;width:100%;height:auto;aspect-ratio:1;margin-bottom:16px;border-radius:14px;object-fit:cover;background:rgba(255,255,255,.04)}
+.reviews.off .rvbg .c{animation-play-state:paused}
+.rvbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 55%,rgba(10,7,6,.5),transparent 75%),linear-gradient(180deg,var(--bg),rgba(10,7,6,0) 22%,rgba(10,7,6,0) 78%,var(--bg))}
+@keyframes rvup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+@keyframes rvdown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.rvq .mq{gap:16px;align-items:stretch;padding-block:6px}
+.rcard{direction:rtl;flex:none;width:340px;display:flex;flex-direction:column;gap:14px;margin:0;padding:24px;border-radius:24px;border:1px solid rgba(255,236,220,.12);background:linear-gradient(180deg,rgba(30,21,16,.94),rgba(16,11,9,.94));box-shadow:0 18px 40px -24px rgba(0,0,0,.8);transition:border-color .5s}
+.rcard:hover{border-color:rgba(242,105,6,.45)}
+.rcard blockquote{margin:0;flex:1;color:#ece2da;font-size:16px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.rcard .q{display:block;height:26px;margin-bottom:-4px;color:var(--or);font:500 58px/1 Georgia,"Times New Roman",serif}
+.rcard .rmore{align-self:flex-start;margin-top:-6px;color:var(--am);font-size:14px}
+.rcard figcaption{display:flex;align-items:center;gap:12px}
+.rcard .ini{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(242,105,6,.18);color:var(--am);font-weight:500}
+.rcard b{display:block;font-weight:500;font-size:15px}
+.rcard b a{color:inherit}
+.rcard small{display:block;color:var(--mut);font-size:13px}
+.rvq.still{overflow-x:auto;scrollbar-width:none;direction:rtl}
+.rvq.still{-webkit-mask-image:none;mask-image:none;cursor:auto}
+.rvq.still .mq{transform:none!important;padding-inline:max(20px,4vw);margin-inline:auto}
 .revs-cta{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:30px}
-@media (max-width:1100px){.revs{grid-template-columns:repeat(2,minmax(0,1fr))}.revs .rev{grid-column:auto}}
+.revs-cta [hidden]{display:none}
+.revs-cta:not(:has(>:not([hidden]))){display:none}
+.revs-cta .gm{margin-inline-start:auto;color:var(--dim);font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:.01em}
 @media (max-width:640px){
-  .revs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * max(20px,4vw));padding:4px max(20px,4vw) 14px;scrollbar-width:none}
-  .revs::-webkit-scrollbar{display:none}
-  .rev{flex:0 0 84%;scroll-snap-align:center}
   .score{padding:12px 16px}
+  .rcard{width:282px;padding:20px}
+  .rvbg-in{gap:12px}
+  .rvbg .c{width:140px}
+  .rvbg img{margin-bottom:12px}
+  .revs-cta .gm{margin-inline-start:0;width:100%}
 }
+@media (prefers-reduced-motion:reduce){.rvq .mq{flex-wrap:nowrap;width:max-content;justify-content:flex-start}}
 
 /* responsive */
 @media (max-width:1100px){
@@ -656,7 +678,7 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
   *,*::before,*::after{transition:none!important;animation:none!important}
   .js .rv,.js .split .w{opacity:1;transform:none}
   .mq{flex-wrap:wrap;width:auto;justify-content:center;direction:rtl}
-  .mq span[aria-hidden],.mqw.lg img[alt=""]{display:none}
+  .mq>span[aria-hidden],.mqw.lg img[alt=""]{display:none}
   .mqw.lg .mq{gap:18px}
   .spot{display:none}
 }
