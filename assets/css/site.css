@@ -522,16 +522,21 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 .rvbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 55%,rgba(10,7,6,.5),transparent 75%),linear-gradient(180deg,var(--bg),rgba(10,7,6,0) 22%,rgba(10,7,6,0) 78%,var(--bg))}
 @keyframes rvup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @keyframes rvdown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
-.rvq .mq{gap:16px;align-items:center;padding-block:6px}
-.rcard{direction:rtl;flex:none;width:330px;display:flex;flex-direction:column;gap:14px;margin:0;padding:24px;border-radius:24px;border:1px solid rgba(255,236,220,.12);background:linear-gradient(180deg,rgba(30,21,16,.94),rgba(16,11,9,.94));box-shadow:0 18px 40px -24px rgba(0,0,0,.8);transition:border-color .5s}
+.rvq .mq{gap:16px;align-items:stretch;padding-block:6px}
+.rcard{direction:rtl;flex:none;width:360px;display:flex;flex-direction:column;gap:14px;margin:0;padding:24px;border-radius:24px;border:1px solid rgba(255,236,220,.12);background:linear-gradient(180deg,rgba(30,21,16,.94),rgba(16,11,9,.94));box-shadow:0 18px 40px -24px rgba(0,0,0,.8);transition:border-color .5s}
 .rcard:hover{border-color:rgba(242,105,6,.45)}
-.rcard.wide{width:470px}
 .rcard blockquote{margin:0;flex:1;color:#ece2da;font-size:16px;line-height:1.65;white-space:pre-line}
-.rcard blockquote.cut{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.rcard blockquote{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.rcard .rt{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .rcard .rtop{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.rcard .rtag{flex:none;padding:4px 11px;border-radius:999px;border:1px solid rgba(242,105,6,.35);background:rgba(242,105,6,.1);color:var(--am);font-size:12.5px;line-height:1.4}
+.rcard .rtag .g{width:13px;height:13px;flex:none}
+.rcard .rtag{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid rgba(242,105,6,.35);background:rgba(242,105,6,.1);color:var(--am);font-size:12.5px;line-height:1.4}
 .rcard .q{display:block;height:26px;color:var(--or);font:500 58px/1 Georgia,"Times New Roman",serif}
-.rcard .rmore{align-self:flex-start;margin-top:-6px;color:var(--am);font-size:14px}
+.rcard .rmore{padding:0;border:0;background:none;cursor:pointer;color:var(--am);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rcard .rmore[hidden]{display:none}
+.rvd{width:min(560px,92vw);background:transparent}
+.rvd .rcard{width:auto;max-height:78vh;overflow:auto;border-color:rgba(242,105,6,.35)}
+.rvd .rt{display:block;-webkit-line-clamp:none;overflow:visible}
 .rcard figcaption{display:flex;align-items:center;gap:12px}
 .rcard .ini{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(242,105,6,.18);color:var(--am);font-weight:500}
 .rcard b{display:block;font-weight:500;font-size:15px}
@@ -546,8 +551,7 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 .revs-cta .gm{margin-inline-start:auto;color:var(--dim);font:400 13px/1 Roboto,Arial,sans-serif;letter-spacing:.01em}
 @media (max-width:640px){
   .score{padding:12px 16px}
-  .rcard{width:270px;padding:20px}
-  .rcard.wide{width:min(330px,84vw)}
+  .rcard{width:min(290px,80vw);padding:20px}
   .rcard blockquote{font-size:15px}
   .rvbg-in{gap:12px}
   .rvbg .c{width:140px}

@@ -319,19 +319,47 @@
     const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
     const stars = (n, label) => '<span class="stars"' + (label ? ' role="img" aria-label="' + n + ' מתוך 5 כוכבים"' : '') + '>'
       + [0, 1, 2, 3, 4].map(k => '<i' + (k < Math.round(n) ? ' class="on"' : '') + '>' + STAR + '</i>').join('') + '</span>';
+    const GLOGO = '<svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
     const card = (r, dup) => {
       const google = !r.source || r.source === 'google', st = google ? Math.min(5, +r.stars || 0) : 0;
-      const who = esc(r.author), url = google ? g(r.url) : '', more = google ? g(r.link) : '', tab = dup ? ' tabindex="-1"' : '';
-      const wide = r.text.length > 230 ? ' wide' : '';
-      return '<figure class="rcard' + wide + '"' + (dup ? ' aria-hidden="true"' : '') + '><div class="rtop">'
+      const who = esc(r.author), url = google ? g(r.url) : '', tab = dup ? ' tabindex="-1"' : '';
+      return '<figure class="rcard"' + (dup ? ' aria-hidden="true"' : '') + '><div class="rtop">'
         + (st >= 1 ? stars(st, !dup) : '<span class="q" aria-hidden="true">”</span>')
-        + '<span class="rtag">' + (google ? 'גוגל' : 'לקוחות') + '</span></div>'
-        + '<blockquote' + (more ? ' class="cut"' : '') + '>' + esc(r.text) + '</blockquote>'
-        + (more && r.text.length > 220 ? '<a class="rmore" href="' + esc(more) + '" target="_blank" rel="noopener"' + tab + '>להמשך בגוגל</a>' : '')
+        + '<span class="rtag">' + (google ? GLOGO + 'גוגל' : 'לקוחות') + '</span></div>'
+        + '<blockquote><span class="rt">' + esc(r.text) + '</span>'
+        + (rd ? '<button class="rmore" type="button" hidden' + tab + '>להמשך קריאה</button>' : '') + '</blockquote>'
         + '<figcaption><span class="ini" aria-hidden="true">' + esc([...r.author.trim()][0] || '') + '</span><span><b>'
         + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener"' + tab + '>' + who + '</a>' : who) + '</b>'
         + (r.role || r.when ? '<small>' + esc(r.role || r.when) + '</small>' : '') + '</span></figcaption></figure>';
     };
+    // the whole review, in a window like the clip player's
+    const rd = typeof HTMLDialogElement === 'function' && document.createElement('dialog');
+    if (rd) {
+      rd.className = 'rvd';
+      rd.setAttribute('aria-label', 'ביקורת');
+      rd.innerHTML = '<button class="x" type="button" aria-label="סגירה">✕</button><div class="rvd-in"></div>';
+      document.body.appendChild(rd);
+      $('.x', rd).addEventListener('click', () => rd.close());
+      rd.addEventListener('click', e => { if (e.target === rd) rd.close(); });
+      rvs.addEventListener('click', e => {
+        const b = e.target.closest('.rmore');
+        if (!b) return;
+        const k = b.closest('.rcard').cloneNode(true);
+        k.removeAttribute('aria-hidden');
+        $$('[tabindex]', k).forEach(x => x.removeAttribute('tabindex'));
+        $('.rmore', k).remove();
+        $('.rvd-in', rd).replaceChildren(k);
+        rd.showModal();
+      });
+    }
+    // "להמשך קריאה" only on cards whose text is cut (after the fonts, and again when the width changes)
+    const markLong = () => $$('.rcard', rvs).forEach(c => {
+      const t = $('.rt', c), b = $('.rmore', c);
+      if (b) b.hidden = !(t.scrollHeight > t.clientHeight + 2);
+    });
+    let mlT = 0;
+    addEventListener('resize', () => { clearTimeout(mlT); mlT = setTimeout(markLong, 200); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markLong);
     const strip = $('.rvq', rvs), mq = $('.mq', strip);
     const fill = list => {
       // the strip moves to the right, so the reviews stand right to left in the order given; one set is
