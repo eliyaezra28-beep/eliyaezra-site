@@ -320,14 +320,17 @@
     const stars = (n, label) => '<span class="stars"' + (label ? ' role="img" aria-label="' + n + ' מתוך 5 כוכבים"' : '') + '>'
       + [0, 1, 2, 3, 4].map(k => '<i' + (k < Math.round(n) ? ' class="on"' : '') + '>' + STAR + '</i>').join('') + '</span>';
     const card = (r, dup) => {
-      const wa = r.source === 'whatsapp', st = wa ? 0 : Math.min(5, +r.stars || 0), who = esc(r.author), url = wa ? '' : g(r.url), more = wa ? '' : g(r.link), tab = dup ? ' tabindex="-1"' : '';
-      return '<figure class="rcard' + (wa ? ' chat' : '') + '"' + (dup ? ' aria-hidden="true"' : '') + '>'
+      const google = !r.source || r.source === 'google', st = google ? Math.min(5, +r.stars || 0) : 0;
+      const who = esc(r.author), url = google ? g(r.url) : '', more = google ? g(r.link) : '', tab = dup ? ' tabindex="-1"' : '';
+      const wide = r.text.length > 230 ? ' wide' : '';
+      return '<figure class="rcard' + wide + '"' + (dup ? ' aria-hidden="true"' : '') + '><div class="rtop">'
         + (st >= 1 ? stars(st, !dup) : '<span class="q" aria-hidden="true">”</span>')
-        + '<blockquote>' + esc(r.text) + '</blockquote>'
+        + '<span class="rtag">' + (google ? 'גוגל' : 'לקוחות') + '</span></div>'
+        + '<blockquote' + (more ? ' class="cut"' : '') + '>' + esc(r.text) + '</blockquote>'
         + (more && r.text.length > 220 ? '<a class="rmore" href="' + esc(more) + '" target="_blank" rel="noopener"' + tab + '>להמשך בגוגל</a>' : '')
         + '<figcaption><span class="ini" aria-hidden="true">' + esc([...r.author.trim()][0] || '') + '</span><span><b>'
-        + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener"' + tab + '>' + who + '</a>' : who) + '</b><small>'
-        + (wa ? 'לקוחות' : (r.when ? esc(r.when) + ' · ' : '') + 'גוגל') + '</small></span></figcaption></figure>';
+        + (url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener"' + tab + '>' + who + '</a>' : who) + '</b>'
+        + (r.role || r.when ? '<small>' + esc(r.role || r.when) + '</small>' : '') + '</span></figcaption></figure>';
     };
     const strip = $('.rvq', rvs), mq = $('.mq', strip);
     const fill = list => {
