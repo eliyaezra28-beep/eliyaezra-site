@@ -586,7 +586,7 @@
   const strips = calm ? [] : $$('.mq').map(el => {
     const w = el.parentElement, logos = !!el.closest('.lg'), revs = w.classList.contains('rvq');
     const dur = parseFloat(el.style.animationDuration) || 70;
-    const s = { x: 0, half: 0, speed: revs ? 20 : 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, moved: 0, hold: false,
+    const s = { x: 0, half: 0, speed: revs ? 20 : 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, moved: 0, hold: false, k: 1,
       dir: logos ? -1 : 1, boost: logos || revs ? 0.35 : 1 };
     el.classList.remove('css');
     const measure = () => {
@@ -595,7 +595,7 @@
       if (logos) s.speed = s.half / dur;
       if (revs && s.half && (first || el.dataset.start)) { s.x = w.clientWidth; delete el.dataset.start; }   // the first review at the right edge
     };
-    if (revs) {   // a review can be read: the strip waits under the mouse
+    if (revs) {   // a review can be read: under the mouse the strip slows down to a crawl (the user wants it to keep moving)
       w.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') s.hold = true; });
       w.addEventListener('pointerleave', () => { s.hold = false; });
       w.addEventListener('click', e => { if (s.moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -769,7 +769,8 @@
       }
       for (const st of strips) {
         if (!st.half || st.drag || (!st.on && !st.fling)) continue;
-        st.x += ((st.hold ? 0 : st.dir * (st.speed + Math.min(Math.abs(vel) * 9, 260) * st.boost)) + st.fling) * dt;
+        st.k += ((st.hold ? 0.4 : 1) - st.k) * Math.min(1, dt * 3);   // eases to the slow pace and back
+        st.x += (st.dir * (st.speed + Math.min(Math.abs(vel) * 9, 260) * st.boost) * st.k + st.fling) * dt;
         st.fling *= Math.exp(-3.2 * dt);
         if (Math.abs(st.fling) < 4) st.fling = 0;
         st.paint();

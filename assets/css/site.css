@@ -511,7 +511,7 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 .stars svg{display:block;width:100%;height:100%}
 /* the section: a faint wall of covers, tilted, each column sliding slowly up or down (the user's choice, like the
    start of the story promo), and over it the reviews as a moving strip like the artists' names */
-.reviews{overflow:hidden;isolation:isolate}
+.reviews{overflow:hidden;isolation:isolate;padding-block:calc(var(--bp) * 2)}   /* tall, so more of the wall of covers shows above and below the cards */
 .reviews>.wrap,.reviews>.rvq{position:relative;z-index:1}
 .rvbg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .rvbg-in{position:absolute;inset:-25% -20%;display:flex;justify-content:center;gap:16px;opacity:.17;transform:rotate(-12deg)}
@@ -519,7 +519,7 @@ dialog .x{position:absolute;top:-56px;inset-inline-start:0;width:46px;height:46p
 .rvbg .c:nth-child(even){animation-name:rvdown}
 .rvbg img{display:block;width:100%;height:auto;aspect-ratio:1;margin-bottom:16px;border-radius:14px;object-fit:cover;background:rgba(255,255,255,.04)}
 .reviews.off .rvbg .c{animation-play-state:paused}
-.rvbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 55%,rgba(10,7,6,.5),transparent 75%),linear-gradient(180deg,var(--bg),rgba(10,7,6,0) 22%,rgba(10,7,6,0) 78%,var(--bg))}
+.rvbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 50% 55%,rgba(10,7,6,.5),transparent 75%),linear-gradient(180deg,var(--bg),rgba(10,7,6,0) 12%,rgba(10,7,6,0) 88%,var(--bg))}
 @keyframes rvup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @keyframes rvdown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
 .rvq .mq{gap:16px;align-items:stretch;padding-block:6px}
