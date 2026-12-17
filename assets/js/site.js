@@ -586,7 +586,7 @@
   const strips = calm ? [] : $$('.mq').map(el => {
     const w = el.parentElement, logos = !!el.closest('.lg'), revs = w.classList.contains('rvq');
     const dur = parseFloat(el.style.animationDuration) || 70;
-    const s = { x: 0, half: 0, speed: revs ? 20 : 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, moved: 0, hold: false, k: 1,
+    const s = { x: 0, half: 0, speed: revs ? 30 : 28, on: true, drag: false, fling: 0, v: 0, px: 0, pt: 0, moved: 0, hold: false, k: 1,
       dir: logos ? -1 : 1, boost: logos || revs ? 0.35 : 1 };
     el.classList.remove('css');
     const measure = () => {
