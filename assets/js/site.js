@@ -25,6 +25,14 @@
     }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
   }
 
+  // back button: back in the visitor's own history when they came from this site, else its link (the page above this one)
+  const back = $('.top .back');
+  if (back) back.addEventListener('click', e => {
+    try {
+      if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); }
+    } catch (_) {}
+  });
+
   // mobile menu
   const bar = $('.top'), menuBtn = $('.menu');
   if (bar && menuBtn) {
