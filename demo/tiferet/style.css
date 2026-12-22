@@ -52,13 +52,12 @@ dialog{border:0;border-radius:8px;background:var(--cream);color:var(--ink);max-w
 /* Live founder typography from the supplied Photoshop fonts. */
 
 
-@font-face{font-family:"FB Idealist";src:url("assets/idealist-regular.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
 .founder-banner{position:relative;isolation:isolate}
 .founder-copy{position:absolute;inset:33.5% 5% auto auto;width:47%;text-align:center;color:#fffaf5;font-family:"Fredoka Fit",Fredoka,Arial,sans-serif;font-synthesis:none}
 .founder-copy h2{font-family:inherit;font-weight:300;font-size:8.47vw;line-height:1;letter-spacing:0;margin:0 0 1.215vw;color:inherit}
 .founder-story{font-size:2.178vw;line-height:.99;font-weight:300;margin:0;color:inherit}
 .founder-story>span{display:block}
-.founder-signature{font-family:"FB Idealist",cursive;font-size:4.565vw;font-weight:300;line-height:1.15;margin:1.08vw 0 0;color:inherit}
+.founder-signature{font-family:"Fredoka Fit",Fredoka,Arial,sans-serif;font-size:3.3vw;font-weight:300;line-height:1.15;margin:1.08vw 0 0;color:inherit}
 @media(max-width:760px){
 .founder-banner{background:#542c31}
 .founder-copy{position:relative;inset:auto;width:auto;padding:27px 18px 32.4px;margin:0 auto;max-width:560px}
@@ -74,7 +73,7 @@ body{font-family:var(--text);font-weight:300;font-synthesis:none}
 h1,h2,h3,h4,h5,h6,.form-title{font-family:var(--text);font-weight:400!important;letter-spacing:0}
 .founder-copy h2{font-family:var(--text);font-weight:400}
 .founder-story{font-weight:300}
-.founder-signature{font-family:"FB Idealist",cursive;font-weight:400}
+.founder-signature{font-family:"Fredoka Fit",Fredoka,Arial,sans-serif;font-weight:300}
 
 /* Centered brand with three equal navigation cells on each side. */
 .centered-header{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);height:90px;gap:25.2px}

@@ -6,8 +6,15 @@
  if(document.querySelector('.mobile-opening')&&matchMedia('(max-width:760px)').matches)return close();
  if(reduced.matches||document.documentElement.classList.contains('motion-off'))return close();
  intro.hidden=false;
- requestAnimationFrame(()=>requestAnimationFrame(()=>intro.classList.add('is-running')));
- setTimeout(close,1600);
+ // The cake must be ready before it rises; on a slow connection the intro is skipped.
+ let begun=false;
+ const giveUp=setTimeout(()=>{if(!begun)close();},1200);
+ Promise.all([...intro.querySelectorAll('img')].map(image=>{image.loading='eager';return image.decode();})).then(()=>{
+  if(!intro.isConnected)return;
+  begun=true;clearTimeout(giveUp);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>intro.classList.add('is-running')));
+  setTimeout(close,2400);
+ }).catch(close);
  reduced.addEventListener('change',event=>{if(event.matches)close();});
  window.addEventListener('pageshow',event=>{if(event.persisted)close();});
 })();
