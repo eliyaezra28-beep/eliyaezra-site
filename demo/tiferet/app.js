@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 document.documentElement.classList.add('has-js');
 $('#inquiry').addEventListener('submit',e=>{e.preventDefault();const name=$('#name').value.trim(),occasion=$('#occasion').value,date=$('#date').value,idea=$('#idea').value.trim();let text='היי תפארת'+(name?', אני '+name:'')+'. אשמח לתכנן עוגה ל'+occasion+'.';if(date){const [y,m,d]=date.split('-');text+=' התאריך: '+d+'.'+m+'.'+y+'.'}if(idea)text+=' הרעיון שלי: '+idea;location.href='https://wa.me/972559613623?text='+encodeURIComponent(text)});
 $('#inquiry button[type=submit]').disabled=false;
+{const now=new Date();$('#date').min=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');}
 // Keep Reel viewing inside the page; load Instagram only when requested.
 (() => {
  const player=document.getElementById('reel-player');

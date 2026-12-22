@@ -6,7 +6,9 @@ export const CATEGORIES = [
   {id:'tiered',he:'עוגות קומות',en:'Tiered cakes'},
   {id:'boxes',he:'מארזים',en:'Gift boxes'}
 ];
-export const money = value => `${Number(value || 0).toLocaleString('he-IL')} ₪`;
+export const PRICE_TBD = 'מחיר לפי גודל ועיצוב';
+// A price of 0 means it has not been set yet, so no amount is shown.
+export const money = value => Number(value) > 0 ? `${Number(value).toLocaleString('he-IL')} ₪` : PRICE_TBD;
 export const cleanText = (value,max=400) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max);
 export function quantity(value){const n=Number(value);if(!Number.isInteger(n)||n<1||n>12)throw new Error('בחרו כמות בין 1 ל־12');return n;}
 export function makeItem(product,values={}){
@@ -38,6 +40,6 @@ export function requestMessage(items,products,customer){
   if(cleanText(customer.occasion,80))lines.push(`אירוע: ${cleanText(customer.occasion,80)}`);
   items.forEach((item,index)=>{const product=products.find(p=>p.id===item.productId);if(!product)throw new Error('העוגה אינה זמינה');
     const safe=makeItem(product,item);lines.push('',`${index+1}. ${product.name} | ${product.nameEn}`,`כמות: ${safe.quantity}`,...itemDetails(safe));});
-  lines.push('','המחירים באתר זמניים (0 ₪). אשמח לאישור המחיר, העיצוב והזמינות לפני סגירת ההזמנה.');
+  lines.push('','אשמח לאישור המחיר, העיצוב והזמינות לפני סגירת ההזמנה.');
   return lines.join('\n');
 }

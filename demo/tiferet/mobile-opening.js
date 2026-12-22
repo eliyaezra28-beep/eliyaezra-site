@@ -11,6 +11,11 @@
   let failed = false;
 
   const motionOff = () => reduced.matches || document.documentElement.classList.contains('motion-off');
+  // Tiferet's walk past the camera fills the frame, so that part plays faster.
+  const syncPace = () => {
+    const rate = video.currentTime >= 1.7 && video.currentTime < 4.6 ? 2 : 1;
+    if (video.playbackRate !== rate) video.playbackRate = rate;
+  };
   const syncTitle = () => opening.classList.toggle('is-revealed', motionOff() || failed || video.currentTime >= revealAt);
   function syncControl() {
     control.hidden = !mobile.matches || motionOff() || video.ended || failed;
@@ -19,6 +24,7 @@
   }
   function trackFrame() {
     frame = null;
+    syncPace();
     syncTitle();
     if (!video.paused && !video.ended && video.requestVideoFrameCallback) {
       frame = video.requestVideoFrameCallback(trackFrame);
@@ -49,7 +55,7 @@
     syncControl();
   }
 
-  video.addEventListener('timeupdate', syncTitle);
+  video.addEventListener('timeupdate', () => { syncPace(); syncTitle(); });
   video.addEventListener('seeked', syncTitle);
   video.addEventListener('playing', () => {
     syncControl();

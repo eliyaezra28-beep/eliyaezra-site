@@ -151,7 +151,7 @@
 
 /* Center the desktop name on the darker backdrop above the cakes. */
 .centered-cake-hero .hero-signature-block{position:absolute;z-index:2;inset:3% 0 auto;width:100%;padding:0 20px;text-align:center;color:#fff7ec}
-.hero-signature-name{margin:0;font-family:"FB Tamlil Condensed",sans-serif;font-size:clamp(32px,4vw,72px);font-weight:400;line-height:1.1;white-space:nowrap;text-shadow:none}
+.hero-signature-name{margin:0;font-family:"Fredoka Fit",Fredoka,Arial,sans-serif;font-size:clamp(32px,4vw,72px);font-weight:400;line-height:1.1;white-space:nowrap;text-shadow:none}
 .hero-social-links{display:flex;justify-content:center;align-items:center;gap:16px;margin:4px auto 0}
 .hero-social-links a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:8px;border:0;border-radius:50%;background:transparent;color:#fff7ec;text-decoration:none;transition:background .2s}
 .hero-social-links svg{display:block;width:28px;height:28px;flex:none;stroke-width:1.8;filter:none}
