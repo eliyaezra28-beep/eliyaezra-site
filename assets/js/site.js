@@ -374,6 +374,9 @@
       // repeated until it is wider than a big screen, then doubled for the loop
       const still = calm || list.length < 3;
       strip.classList.toggle('still', still);
+      // standing still the strip scrolls by hand, so a keyboard can reach it too
+      if (still) { strip.tabIndex = 0; strip.setAttribute('role', 'region'); strip.setAttribute('aria-label', 'ביקורות של לקוחות'); }
+      else ['tabindex', 'role', 'aria-label'].forEach(n => strip.removeAttribute(n));
       if (still) { mq.innerHTML = list.map(r => card(r, false)).join(''); return; }
       const back = list.slice().reverse(), rep = Math.max(1, Math.ceil(2800 / (back.length * 360)));
       let one = back.map(r => card(r, false)).join('');

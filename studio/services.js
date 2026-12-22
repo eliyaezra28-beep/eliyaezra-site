@@ -468,19 +468,5 @@ window.STUDIO_SERVICES = [
 "name": "מיתוג מלא",
 "price": 6000,
 "label": "6,000 ₪"
-},
-{
-"id": "web-landing",
-"cat": "בניית אתרים ודפי נחיתה",
-"name": "דף נחיתה",
-"price": null,
-"label": "הצעת מחיר אישית"
-},
-{
-"id": "web-business",
-"cat": "בניית אתרים ודפי נחיתה",
-"name": "אתר תדמית",
-"price": null,
-"label": "הצעת מחיר אישית"
 }
 ];

@@ -76,9 +76,9 @@
   var fail=function(){out.hidden=true;bad.hidden=false};
   var card=function(it,big){
     var id=encodeURIComponent(it.id);
-    return '<a class="clip'+(big?' big':'')+'" href="https://drive.google.com/file/d/'+id+'/view" target="_blank" rel="noopener" data-gd="'+id+'"'+(it.tall?' data-tall':'')+' aria-label="'+esc(it.title)+': לצפייה">'+
+    return '<a class="clip'+(big?' big':'')+'" href="https://drive.google.com/file/d/'+id+'/view" target="_blank" rel="noopener" data-gd="'+id+'"'+(it.tall?' data-tall':'')+' aria-label="'+esc((it.small?it.small+' ':'')+it.title)+': לצפייה">'+
       '<span class="thumb"><img data-pic="'+esc(it.pic)+'" alt="" width="'+it.w+'" height="'+it.h+'"><span class="play">'+PLAY+'</span></span>'+
-      '<span class="meta"><small>'+esc(it.small)+'</small><b>'+esc(it.title)+'</b></span></a>';
+      '<span class="meta"><small>'+esc(it.small)+'</small> <b>'+esc(it.title)+'</b></span></a>';
   };
   var PLAY=document.getElementById('vault-play').innerHTML;
   try{

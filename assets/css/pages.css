@@ -236,7 +236,19 @@ body.bare{min-height:100vh;display:flex;flex-direction:column}
 .status{min-height:1.4em;color:var(--am);font-size:14.5px;margin:10px 0 0}
 
 /* Shabbat screen: white with pink touches, a moving background, and everything on one screen */
-body.shab-light{--bg:#fff7f9;--ink:#2b1d22;--mut:#6e5960;--dim:#9a8690;--line:rgba(224,98,143,.24);--line2:rgba(43,29,34,.09);--am:#d4578a;--or:#e0628f;--grad:linear-gradient(270deg,#f5a3bf 0%,#e0628f 55%,#c2457a 100%);color-scheme:light;position:relative}
+body.shab-light{--bg:#fff7f9;--ink:#2b1d22;--mut:#5f4951;--dim:#664f58;--line:rgba(224,98,143,.24);--line2:rgba(43,29,34,.09);--am:#9c2858;--or:#b83a6e;--grad:linear-gradient(270deg,#c9447a 0%,#b03267 55%,#8a2350 100%);color-scheme:light;position:relative}
+/* Shabbat page: high contrast and still motion (the site's accessibility settings, kept in localStorage 'a11y') */
+html.hc body.shab-light{--bg:#fff;--ink:#000;--mut:#000;--dim:#000;--am:#6d0f38;--or:#6d0f38;--line:#000;--line2:#000;--grad:linear-gradient(#000,#000)}
+html.hc:has(body.shab-light),html.hc .shab-sky{background:#fff}
+html.hc .shab-sky i,html.hc .shab-dust,.rm .shab-dust{display:none}
+html.hc .shab .times,html.hc .shab-light details.acc,html.hc .shab-light .pv{background:#fff}
+html.hc .shab-light a{color:#000;text-decoration:underline;text-underline-offset:3px}
+.shab .opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.shab .opts[hidden]{display:none}
+.shab .opts button{font:inherit;font-size:14px;min-height:36px;padding:6px 16px;border-radius:999px;border:1px solid #9c2858;background:#fff;color:#7d1d46;cursor:pointer}
+.shab .opts button[aria-pressed="true"]{background:#7d1d46;color:#fff}
+html.hc .shab .opts button{border-color:#000;color:#000}
+html.hc .shab .opts button[aria-pressed="true"]{background:#000;color:#fff}
 html:has(body.shab-light){background:#fff7f9}
 .shab-sky{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(160deg,#fff1f5 0%,#fffafb 45%,#fdeef4 100%)}
 .shab-sky i{position:absolute;border-radius:50%;will-change:transform}
@@ -253,11 +265,11 @@ html:has(body.shab-light){background:#fff7f9}
 .shab-dust{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .shab-light .pv{position:fixed;top:10px;inset-inline-end:10px;z-index:50;flex-wrap:nowrap;gap:10px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--ink);font-size:13px;box-shadow:0 8px 24px -14px rgba(194,69,122,.5)}
 .shab-light .pv[hidden]{display:none}
-.shab-light .pv a{color:#b8406f}
+.shab-light .pv a{color:#9c2858}
 .shab-light details.acc{background:rgba(255,255,255,.7)}
 .shab-light details.acc[open]{background:#fff}
 .shab-light .bare-foot{background:transparent;padding:10px 20px 14px;font-size:13px}
-.shab-light .bare-foot a:hover{color:#b8406f}
+.shab-light .bare-foot a:hover{color:#9c2858}
 .bare-main.shab-main{padding:clamp(10px,2.4vh,28px) clamp(14px,3vw,32px)}
 .shab{width:min(1240px,100%);text-align:center}
 .shab .bsd{display:block;color:var(--dim);font-size:13px;margin-bottom:4px}
@@ -330,7 +342,8 @@ html:has(body.shab-light){background:#fff7f9}
   .shab .candles span{width:clamp(54px,9svh,92px)}
   .shab .bye{font-size:clamp(23px,3.6svh,32px)}
   .shab .bye+p{font-size:13.5px;margin-top:2px}
-  .shab .low{margin-top:clamp(6px,1.4svh,16px);gap:6px 12px}
+  .shab .low{margin-top:clamp(4px,1svh,16px);gap:4px 12px}
+  .shab .opts{gap:6px}.shab .opts button{font-size:13px;min-height:32px;padding:3px 14px}
   .shab .calc{font-size:11px}
   .shab .calc .cx{display:none}
   .shab-light .shab details.acc>summary{padding:5px 12px;font-size:12.5px;gap:10px}

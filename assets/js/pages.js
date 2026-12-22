@@ -47,6 +47,24 @@
     document.addEventListener('click', e => { if (!pan.hidden && !panel.contains(e.target)) open(false); });
   }
 
+  // Shabbat page: buttons for high contrast and still motion, kept with the site's other accessibility settings
+  const opts = $('.shab .opts');
+  if (opts) {
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem('a11y') || '{}') || {}; } catch (e) { st = {}; }
+    $$('button[data-k]', opts).forEach(b => {
+      const k = b.dataset.k;
+      const paint = () => { root.classList.toggle(k, !!st[k]); b.setAttribute('aria-pressed', String(!!st[k])); };
+      paint();
+      b.addEventListener('click', () => {
+        st[k] = !st[k];
+        try { localStorage.setItem('a11y', JSON.stringify(st)); } catch (e) { /* private mode */ }
+        paint();
+      });
+    });
+    opts.hidden = false;
+  }
+
   // short videos: a play button over the picture; the player's own controls show once the video plays, and one plays at a time
   const vids = $$('.vids video');
   vids.forEach(v => {
