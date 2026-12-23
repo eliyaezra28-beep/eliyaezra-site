@@ -237,9 +237,19 @@ h1,h2,.founder-copy h2{font-weight:500}
 .contact-dock{transition:opacity .2s ease,visibility .2s ease}
 .contact-dock.is-away{opacity:0;visibility:hidden}
 
-/* Home header: a gold hairline and a soft dip under the logo, drawn back once the page is scrolled. */
-.curved-header::after{content:"";position:absolute;z-index:-1;top:100%;left:0;right:0;margin-top:-1.5%;aspect-ratio:2000/130;background:url("assets/tifiz-header-curve.svg?v=5") 0 0/100% 100% no-repeat;pointer-events:none;transform-origin:top;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .3s ease}
-.curved-header.is-scrolled::after{transform:scaleY(0);opacity:0}
-@media(max-width:760px){.curved-header::after{margin-top:-3.59%;aspect-ratio:390/54;background-image:url("assets/tifiz-header-curve-mobile.svg?v=5")}}
-@media(prefers-reduced-motion:reduce){.curved-header::after{transition:none}}
-.motion-off .curved-header::after{transition:none}
+/* Home header: a lit LED line and a soft dip under the logo. It stays while scrolling. */
+.curved-header::after{content:"";position:absolute;z-index:-1;top:100%;left:0;right:0;margin-top:-3.2%;aspect-ratio:2000/164;background:url("assets/tifiz-header-curve.svg?v=6") 0 0/100% 100% no-repeat;pointer-events:none}
+html:has(.curved-header){scroll-padding-top:calc(96px + 2vw)}
+@media(max-width:760px){
+ .curved-header::after{margin-top:-6.667%;aspect-ratio:390/66;background-image:url("assets/tifiz-header-curve-mobile.svg?v=6")}
+ html:has(.curved-header){scroll-padding-top:calc(85px + 4vw)}
+}
+
+/* Desktop navigation: links gather around the logo, the order button keeps the outer edge. */
+@media(min-width:1001px){
+ .centered-header .nav-side{display:flex;gap:clamp(4px,calc(3.4vw - 30px),36px)}
+ .centered-header .nav-side>a{width:auto;flex:none}
+ .centered-header .nav-right{justify-content:flex-end}
+ .centered-header .nav-left{justify-content:flex-start}
+ .centered-header .nav-left .desktop-order{margin-inline-start:auto;padding-inline:clamp(12px,1.8vw,30px)}
+}

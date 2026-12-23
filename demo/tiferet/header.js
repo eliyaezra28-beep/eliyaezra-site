@@ -24,8 +24,3 @@ document.addEventListener('keydown',e=>{
 });
 mobile.addEventListener('change',()=>setOpen(false));
 })();
-(()=>{
-const header=document.querySelector('.curved-header');if(!header)return;
-const update=()=>header.classList.toggle('is-scrolled',scrollY>60);
-addEventListener('scroll',update,{passive:true});update();
-})();
