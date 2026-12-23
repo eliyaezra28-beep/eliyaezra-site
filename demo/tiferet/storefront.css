@@ -238,10 +238,10 @@ h1,h2,.founder-copy h2{font-weight:500}
 .contact-dock.is-away{opacity:0;visibility:hidden}
 
 /* Home header: a lit LED line and a soft dip under the logo. It stays while scrolling. */
-.curved-header::after{content:"";position:absolute;z-index:-1;top:100%;left:0;right:0;margin-top:-3.2%;aspect-ratio:2000/164;background:url("assets/tifiz-header-curve.svg?v=6") 0 0/100% 100% no-repeat;pointer-events:none}
+.curved-header::after{content:"";position:absolute;z-index:-1;top:100%;left:0;right:0;margin-top:-3.2%;aspect-ratio:2000/164;background:url("assets/tifiz-header-curve.svg?v=7") 0 0/100% 100% no-repeat;pointer-events:none}
 html:has(.curved-header){scroll-padding-top:calc(96px + 2vw)}
 @media(max-width:760px){
- .curved-header::after{margin-top:-6.667%;aspect-ratio:390/66;background-image:url("assets/tifiz-header-curve-mobile.svg?v=6")}
+ .curved-header::after{margin-top:-6.667%;aspect-ratio:390/66;background-image:url("assets/tifiz-header-curve-mobile.svg?v=7")}
  html:has(.curved-header){scroll-padding-top:calc(85px + 4vw)}
 }
 
