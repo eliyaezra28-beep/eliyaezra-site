@@ -15,7 +15,7 @@ function saveCart(){
  try{localStorage.setItem('tifiz-order-v1',JSON.stringify(cart));}catch{}
  const count=cart.reduce((sum,i)=>sum+i.quantity,0);
  $('#cart-toggle').hidden=!count;$('#cart-count').textContent=count;
- $('#cart-toggle').setAttribute('aria-label',`פתיחת ההזמנה, ${count} פריטים`);
+ $('#cart-toggle').setAttribute('aria-label',`הבקשה שלי ${count} – פתיחת ההזמנה`);
 }
 function showImage(image){
  $('#config-image').src=image.src;$('#config-image').alt=image.alt;
@@ -73,7 +73,7 @@ function renderCart(){
   const controls=document.createElement('div'),input=document.createElement('input');
   input.type='number';input.min='1';input.max='12';input.step='1';input.value=item.quantity;input.className='cart-item-quantity';input.setAttribute('aria-label','כמות: '+p.name);
   input.addEventListener('change',()=>{try{cart[index].quantity=quantity(input.value);saveCart();renderCart();}catch{input.value=item.quantity;input.reportValidity();}});
-  const remove=text('button','הסרה','cart-remove');remove.type='button';remove.setAttribute('aria-label','הסרת '+p.name);
+  const remove=text('button','הסרה','cart-remove');remove.type='button';remove.setAttribute('aria-label','הסרה: '+p.name);
   remove.addEventListener('click',()=>{cart.splice(index,1);saveCart();renderCart();$('#cart-title').focus({preventScroll:true});});
   controls.append(input,remove);row.append(image,copy,controls);target.append(row);
  });
@@ -106,7 +106,20 @@ function filterCakes(id){
  if($('#catalog-empty')){$('#catalog-empty').hidden=shown!==0;$('#empty-category').textContent=category.he;}
  if($('#empty-order'))$('#empty-order').href='https://wa.me/972559613623?text='+encodeURIComponent('היי תפארת, אשמח לפרטים על '+category.he+'.');
 }
+// A category without cakes stays hidden until a cake is assigned to it in the catalogue.
+filters.forEach(button=>{const id=button.dataset.filter;button.hidden=id!=='all'&&!catalog.some(p=>p.categories.includes(id));});
 filters.forEach(button=>button.addEventListener('click',()=>filterCakes(button.dataset.filter)));if(groups.length)filterCakes('all');
+
+// The floating contact buttons step aside whenever they would cover a category button.
+const dock=$('.contact-dock');
+if(dock&&filters.length){
+ let queued=false;
+ const place=()=>{queued=false;const d=dock.getBoundingClientRect();
+  dock.classList.toggle('is-away',filters.some(button=>{const r=button.getBoundingClientRect();return r.width>0&&r.left<d.right+4&&r.right>d.left-4&&r.top<d.bottom+4&&r.bottom>d.top-4;}));};
+ const queue=()=>{if(!queued){queued=true;requestAnimationFrame(place);}};
+ window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);
+ filters[0].parentElement.addEventListener('scroll',queue,{passive:true});place();
+}
 
 // Autoplay moves the opening selection one card at a time; manual swipe remains available.
 const rail=$('#tifiz-pick-rail');
