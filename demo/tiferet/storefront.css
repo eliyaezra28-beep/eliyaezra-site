@@ -253,3 +253,17 @@ html:has(.curved-header){scroll-padding-top:calc(96px + 2vw)}
  .centered-header .nav-left{justify-content:flex-start}
  .centered-header .nav-left .desktop-order{margin-inline-start:auto;padding-inline:clamp(12px,1.8vw,30px)}
 }
+
+/* Categories: a round cake photo for each kind, all visible at once. */
+.store-catalog .filters{justify-content:center;gap:clamp(6px,2.6vw,38px);padding:8px 0 16px;margin-bottom:26px;overflow:visible}
+.store-catalog .filters button,.store-catalog .filters button.selected{flex:0 1 136px;min-width:0;min-height:0;padding:0;border:0;border-radius:14px;background:none;color:#4a3338;font-size:21px;line-height:1.12;cursor:pointer}
+.store-catalog .filters button.selected{color:#752336}
+.cat-photo{display:block;width:100%;max-width:124px;aspect-ratio:1;margin:0 auto 13px;padding:4px;border:1.5px solid #d9c8c0;border-radius:50%;transition:border-color .25s ease,box-shadow .25s ease}
+.cat-photo img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.selected>.cat-photo{border-color:#752336;box-shadow:0 0 0 1.5px #752336,0 6px 18px #75233630}
+.cat-name{display:block}.selected>.cat-name{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:6px}
+.store-catalog .filters button small{margin-top:7px;color:#6b5e59}
+@media(hover:hover) and (pointer:fine){.filters button:hover>.cat-photo{border-color:#752336}}
+@media(max-width:760px){.store-catalog .filters{gap:clamp(4px,1.8vw,12px);padding:4px 0 10px;margin-bottom:16px}
+.store-catalog .filters button,.store-catalog .filters button.selected{flex:1 1 0;max-width:96px;align-self:flex-start;padding:0;margin:0;font-size:clamp(14px,4.1vw,18px)}
+.store-catalog .filters button small{display:none}.cat-photo{padding:3px;margin-bottom:8px}}
