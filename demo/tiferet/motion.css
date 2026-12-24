@@ -18,3 +18,15 @@ html:not(.motion-off) .rv-cake:not(.in) .photo img{scale:1.14}
 @media(max-width:760px){.led-spark{margin-top:-6.667%;aspect-ratio:390/66;background-image:url("assets/tifiz-header-spark-mobile.svg?v=1");-webkit-mask-image:radial-gradient(ellipse 24% 130% at var(--x) 50%,#000,transparent);mask-image:radial-gradient(ellipse 24% 130% at var(--x) 50%,#000,transparent)}}
 @media(prefers-reduced-motion:reduce){.led-spark{display:none}}
 @media print{.rv,.rv-cake *,.rv-photo{opacity:1!important;translate:none!important;clip-path:none!important}.led-spark{display:none}}
+
+/* Opening of the home page: piped frosting on the hero edge, and the cakes dealt from one pile. */
+.centered-cake-hero{overflow:clip}
+.tifiz-picks{position:relative;z-index:1}
+.piping{position:absolute;top:0;left:0;z-index:2;width:100%;height:32px;translate:0 -50%;pointer-events:none}
+.tifiz-picks .pick-rail.dealing{position:relative;scroll-snap-type:none;padding-block:70px 80px;margin-block:-70px}
+.tifiz-picks .pick-heading{position:relative;z-index:3}
+.pick-rail.dealing::after{content:"";position:absolute;top:0;left:calc(var(--row) - 1px);width:1px;height:1px}
+.pick-rail.dealing>.pick{box-shadow:0 10px 30px #2a121a38;will-change:transform}
+.motion-off .piping{display:none}
+@media(max-width:760px){.piping{height:25px}}
+@media print{.piping{display:none}}
