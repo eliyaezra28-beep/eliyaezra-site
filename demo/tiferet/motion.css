@@ -12,10 +12,16 @@ html:not(.motion-off) .rv-cake:not(.in) .photo,html:not(.motion-off) .rv-photo:n
 html:not(.motion-off) .rv-cake:not(.in) .photo img{scale:1.14}
 .rv-cake.in .photo,.rv-photo.in{clip-path:inset(0)}
 
-/* A brighter point of light travels along the header line with the page. */
-.led-spark{--x:97%;position:absolute;z-index:0;top:100%;left:0;right:0;margin-top:-3.2%;aspect-ratio:2000/164;background:url("assets/tifiz-header-spark.svg?v=1") 0 0/100% 100% no-repeat;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 13% 130% at var(--x) 50%,#000,transparent);mask-image:radial-gradient(ellipse 13% 130% at var(--x) 50%,#000,transparent)}
+/* A brighter point of light glides along the header line, left to right and back.
+   The soft window moves one way and the picture inside it the other way, so the line itself stays in place. */
+.led-spark{position:absolute;z-index:0;top:100%;left:0;right:0;margin-top:-3.2%;aspect-ratio:2000/164;overflow:hidden;pointer-events:none}
+.led-spark b,.led-spark i{position:absolute;inset:0;display:block}
+.led-spark b{-webkit-mask-image:radial-gradient(ellipse 13% 130% at 50% 50%,#000,transparent);mask-image:radial-gradient(ellipse 13% 130% at 50% 50%,#000,transparent);animation:led-window 6.5s cubic-bezier(.45,.05,.55,.95) infinite alternate}
+.led-spark i{background:url("assets/tifiz-header-spark.svg?v=1") 0 0/100% 100% no-repeat;animation:led-line 6.5s cubic-bezier(.45,.05,.55,.95) infinite alternate}
+@keyframes led-window{from{transform:translateX(-48%)}to{transform:translateX(48%)}}
+@keyframes led-line{from{transform:translateX(48%)}to{transform:translateX(-48%)}}
 .motion-off .led-spark{display:none}
-@media(max-width:760px){.led-spark{margin-top:-6.667%;aspect-ratio:390/66;background-image:url("assets/tifiz-header-spark-mobile.svg?v=1");-webkit-mask-image:radial-gradient(ellipse 24% 130% at var(--x) 50%,#000,transparent);mask-image:radial-gradient(ellipse 24% 130% at var(--x) 50%,#000,transparent)}}
+@media(max-width:760px){.led-spark{margin-top:-6.667%;aspect-ratio:390/66;}.led-spark b{animation-duration:5s;-webkit-mask-image:radial-gradient(ellipse 24% 130% at 50% 50%,#000,transparent);mask-image:radial-gradient(ellipse 24% 130% at 50% 50%,#000,transparent)}.led-spark i{background-image:url("assets/tifiz-header-spark-mobile.svg?v=1");animation-duration:5s}}
 @media(prefers-reduced-motion:reduce){.led-spark{display:none}}
 @media print{.rv,.rv-cake *,.rv-photo{opacity:1!important;translate:none!important;clip-path:none!important}.led-spark{display:none}}
 
