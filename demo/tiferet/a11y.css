@@ -1,0 +1,43 @@
+/* Accessibility menu. a11y.js sets the classes on <html> and remembers the choice. */
+.a11y-open{position:fixed;right:18px;bottom:24px;z-index:43;display:grid;place-items:center;width:48px;height:48px;padding:0;border:1px solid #fff;border-radius:50%;background:#752336;color:#fff;box-shadow:0 5px 18px #2e152633;cursor:pointer}
+.a11y-open svg{width:27px;height:27px}
+body:has(.cart-toggle:not([hidden])) .a11y-open{bottom:84px}
+body:has(dialog[open]) .a11y-open,body.tifiz-menu-open .a11y-open{visibility:hidden}
+.a11y-dialog{position:fixed;inset:auto 18px 24px auto;margin:0;width:min(350px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;padding:24px 22px 18px;border:0;border-radius:22px;background:#f7f2ee;color:#2d2221;box-shadow:0 18px 60px #1f0b1555;font-family:var(--text);text-align:right}
+.a11y-dialog::backdrop{background:#2a0f1766}
+.a11y-dialog h2{margin:0 0 14px;font-size:28px;line-height:1.1;color:#752336}
+.a11y-dialog .a11y-close{position:absolute;left:12px;top:12px;width:44px;height:44px;border:0;background:none;color:#752336;font-size:36px;line-height:1;cursor:pointer}
+.a11y-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 4px;border:0;border-top:1px solid #d8c9c0;background:none;color:inherit;font:19px/1.25 var(--text);text-align:right;cursor:pointer}
+.a11y-row::after{content:"";flex:none;width:46px;height:26px;border:2px solid #752336;border-radius:20px;background:radial-gradient(circle at calc(100% - 11px) 50%,#752336 7px,transparent 7.5px)}
+.a11y-row[aria-pressed=true]::after{background:radial-gradient(circle at 11px 50%,#fff 7px,transparent 7.5px),#752336}
+.a11y-size{border:0;margin:0 0 12px;padding:0}.a11y-size legend{padding:0 4px 8px;font-size:19px}.a11y-size div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.a11y-size button{min-height:46px;border:1.5px solid #752336;border-radius:24px;background:none;color:#752336;font-family:var(--text);cursor:pointer}
+.a11y-size button:nth-child(1){font-size:16px}.a11y-size button:nth-child(2){font-size:19px}.a11y-size button:nth-child(3){font-size:22px}
+.a11y-size button[aria-pressed=true]{background:#752336;color:#fff}
+.a11y-end{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;border-top:1px solid #d8c9c0;font-size:17px}
+.a11y-end a,.a11y-end button{min-height:44px;display:inline-flex;align-items:center;border:0;padding:0 4px;background:none;color:#752336;font:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.a11y-dialog h2:focus{outline:none}
+.a11y-dialog button:focus-visible,.a11y-dialog a:focus-visible,.a11y-open:focus-visible{outline:3px solid #1b5fd0;outline-offset:2px}
+.footer-bottom .a11y-link{display:inline-flex;align-items:center;min-height:44px}
+
+.a11y-text-1 main,.a11y-text-1 footer,.a11y-text-1 .tifiz-dialog>*{zoom:1.15}
+.a11y-text-2 main,.a11y-text-2 footer,.a11y-text-2 .tifiz-dialog>*{zoom:1.3}
+.a11y-links :is(main,footer) a:not(.brand){text-decoration:underline!important;text-decoration-thickness:2px!important;text-underline-offset:4px}
+.a11y-links main a:not(.button,.brand){outline:2px solid currentColor;outline-offset:2px}
+.a11y-contrast{--cream:#fff;--ink:#000;--soft:#000;--line:#555;--burgundy:#4d0f20}
+.a11y-contrast .header{--burgundy:#752336}
+.a11y-contrast body{background:#fff;color:#000}
+.a11y-contrast :is(.product-en,.catalog-en,.eyebrow-en,.tile-label,.tile-label small,.product-facts dd,.product-note,.breadcrumbs,.config-note,.config-description,.filters button:not(.selected) small,.cart-price-note,.checkout-note){color:#000!important}
+.a11y-contrast :is(.cake-close,.card-order,.a11y-open,.cart-toggle){background:#4d0f20}
+.a11y-contrast .cake-quote figcaption{color:#fff}
+.a11y-contrast .contact-dock a{background:#fff;border-color:#000;color:#000}
+.a11y-contrast :is(input,textarea,select){border-color:#000!important;color:#000!important;background:#fff!important}
+
+.statement{width:min(780px,calc(100% - 40px));margin:auto;padding:calc(48px + 3.4vw) 0 80px;font-size:22px;line-height:1.5}
+.statement h1{font-size:clamp(42px,4.6vw,62px);line-height:1.05;color:var(--burgundy);text-align:center;margin:0 0 10px}
+.statement .updated{text-align:center;color:var(--soft);font-size:18px;margin:0 0 34px}
+.statement h2{font-size:30px;line-height:1.15;color:var(--burgundy);margin:36px 0 10px}
+.statement p{margin:0 0 12px}.statement ul{margin:0;padding-inline-start:24px}.statement li{margin-bottom:7px}
+.statement main a,.statement p a{text-decoration:underline;color:var(--burgundy)}
+@media(max-width:760px){.a11y-open{right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:44px;height:44px}body:has(.cart-toggle:not([hidden])) .a11y-open{bottom:calc(68px + env(safe-area-inset-bottom,0px))}.a11y-dialog{inset:auto 14px 14px auto}.statement{padding-top:calc(34px + 9vw);font-size:21px}}
+@media print{.a11y-open{display:none}}

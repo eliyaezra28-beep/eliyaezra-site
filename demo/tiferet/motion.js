@@ -1,4 +1,4 @@
-// Home page scroll motion: gentle reveals, slow depth on the large photos, and a light that follows the page.
+// Scroll motion for the home and cake pages: gentle reveals, slow depth on the large photos, and a light that follows the page.
 (()=>{
 const root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion:reduce)');
 if(reduced.matches||!('IntersectionObserver'in window)||!CSS.supports('translate','0 1px'))return;
@@ -19,9 +19,9 @@ const watcher=new IntersectionObserver(entries=>{
 },{rootMargin:'0px 0px -9% 0px'});
 const reveal=(elements,name)=>elements.filter(below).forEach(element=>{element.classList.add(name);watcher.observe(element);});
 const revealGroup=(box,items,name)=>{if(!box||!below(box))return;items.forEach(item=>item.classList.add(name));box.revealItems=items;watcher.observe(box);};
-reveal(all('.pick-heading,.detail-copy>*,.founder-copy>h2,.founder-story,.founder-signature,.personal-cake-copy>*,.section-heading>*,.filters,.order-copy>*,.order-form-wrap,.footer-main>*'),'rv');
+reveal(all('.pick-heading,.detail-copy>*,.founder-copy>h2,.founder-story,.founder-signature,.personal-cake-copy>*,.section-heading>*,.filters,.order-copy>*,.order-form-wrap,.footer-main>*,.product-facts>div,.cake-quote>*'),'rv');
 reveal(all('#cake-grid .cake-group'),'rv-cake');
-for(const [box,items] of [['#tifiz-pick-rail','#tifiz-pick-rail>.pick'],['.detail-photos','.detail-photos>img'],['#reel-rail','#reel-rail>.reel']])
+for(const [box,items] of [['#tifiz-pick-rail','#tifiz-pick-rail>.pick'],['.detail-photos','.detail-photos>img'],['#reel-rail','#reel-rail>.reel'],['.cake-close','.cake-zoom']])
  revealGroup(document.querySelector(box),all(items),'rv-photo');
 
 // Depth and light. The values ease towards the scroll position, and the loop stops once they arrive.
