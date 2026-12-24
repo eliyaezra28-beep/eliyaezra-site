@@ -18,3 +18,6 @@ html:not(.motion-off) .cake-page #product-main-image{animation:cake-rise 1.3s cu
 .cake-close{grid-template-columns:1fr 1fr}.cake-quote{grid-column:1/-1;grid-row:1;padding:52px 26px;gap:22px}.cake-quote p{font-size:31px}
 .cake-more.store-catalog{padding:48px 0 52px}.cake-more #cake-grid.store-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.cake-page #product-main-image{animation:none!important}}
+/* Order page: room for the curve above the heading. */
+[data-store-page=order] .store-heading{padding-top:calc(34px + 3.4vw)}
+@media(max-width:760px){[data-store-page=order] .store-heading{padding-top:calc(24px + 9vw)}}
