@@ -420,7 +420,9 @@ html:has(body.shab-light){background:#fff7f9}
 .pdi h4{font-size:16px;font-weight:500;margin:12px 0 2px}
 .pdi .inc{margin:6px 0 4px}
 .pdi .list li{font-size:15.5px}
-.pdb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+/* the buttons stay at the window's foot while a long list scrolls behind them */
+.pdi{--px:30px;--pb:28px;padding-bottom:0}
+.pdb{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin:0 calc(-1 * var(--px));padding:18px var(--px) var(--pb);background:linear-gradient(rgba(20,14,11,0),#140e0b 16px)}
 @media (max-width:1100px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
   .ptabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1 * max(20px,4vw));padding-inline:max(20px,4vw);scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
@@ -430,8 +432,8 @@ html:has(body.shab-light){background:#fff7f9}
   .pc2{padding:20px 20px 18px}
   .pdlg{width:100%;max-width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:88svh;border-bottom:0}
   .pdlg[open]{animation:pdup .45s var(--ease)}
-  .pdi{padding:28px 20px calc(22px + env(safe-area-inset-bottom))}
-  .pdb .btn{flex:1 1 auto;justify-content:center}
+  .pdi{--px:20px;--pb:calc(18px + env(safe-area-inset-bottom));padding:28px 20px 0}
+  .pdb .btn{flex:1 1 auto;justify-content:center;padding-inline:14px}
 }
 @keyframes pdup{from{opacity:0;transform:translateY(40px)}}
 @media (prefers-reduced-motion:reduce){.pcat2:not([hidden]),.pdlg[open]{animation:none}}
