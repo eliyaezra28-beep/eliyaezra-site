@@ -283,6 +283,11 @@ h3{font-size:23px;line-height:1.2;font-weight:500}
   .lp-d{font-size:12px}
 }
 .note{color:var(--dim);font-size:15px;margin:24px 0 0;max-width:60em}
+/* what comes with every clip: seen without opening a package */
+.inall{color:var(--ink);font-size:clamp(16px,1.25vw,18px);line-height:1.55;margin:26px 0 0;max-width:60em;text-wrap:pretty}
+.inall b{color:var(--am);font-weight:500}
+.inall + .note{margin-top:10px}
+.pcat2 .inall{margin:0 0 20px}
 
 /* process */
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
